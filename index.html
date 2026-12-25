@@ -276,8 +276,10 @@ const spara=()=>{try{localStorage.setItem('ersman-nytt',JSON.stringify(sett))}ca
 App.datum=x=>{const m=/^(\d{1,2}) (jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)/.exec(x||'');if(!m)return null;const i=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'].indexOf(m[2]),y=+dn0().slice(0,4),f=y=>new Date(Date.UTC(y,i,+m[1],11));return f(y)-Date.now()>2*864e5?f(y-1):f(y)};
 const nar=(d,u)=>{const k=nk.format(d);return k==dn0()?(!u&&+nh.format(d).slice(0,2)<8?'I natt':'I dag'):k==dn0(1)?'I går':nd.format(d).replace('.','')};
 // Från och med i går, annars det senaste från den gångna veckan
-const val=(L,n)=>{L=L.filter(x=>x.d&&x.d<Date.now()+432e5&&Date.now()-x.d<8*864e5).sort((a,b)=>b.d-a.d);const F=L.filter(x=>nk.format(x.d)>=dn0(1));return(F.length?F:L.slice(0,1)).slice(0,n)};
-const urval=k=>{const L=NY[k]||[],s=k=='sport';return[...val(L.filter(x=>!x.u),s?3:2),...val(L.filter(x=>x.u),s?2:1)]};
+const val=(L,n)=>{L=L.filter(x=>x.d&&x.d<Date.now()+432e5&&Date.now()-x.d<8*864e5).sort((a,b)=>b.d-a.d);const F=L.filter(x=>nk.format(x.d)>=dn0(1));return(F.length?F:n>9?L.slice(0,8):L.slice(0,1)).slice(0,n)};
+// Mina lag: stora nyheter (s) först, sedan den senaste om en svensk spelare i NHL (z), sedan en per lag (g) efter datum
+const nyhet=(L,n)=>{const V=val(L,99),U=[],ta=x=>{if(x&&U.length<n&&!U.includes(x))U.push(x)};V.filter(x=>x.s).forEach(ta);ta(V.find(x=>x.z));V.forEach(x=>{if(!U.some(y=>y.g==x.g))ta(x)});V.filter(x=>x.z).forEach(ta);V.forEach(ta);return U};
+const urval=k=>{const L=NY[k]||[],s=k=='sport';return[...val(L.filter(x=>!x.u),s?3:2),...(s?nyhet(L.filter(x=>x.u),3):val(L.filter(x=>x.u),1))]};
 const sig=()=>Object.keys(NYT).flatMap(urval).map(x=>x.t+(x.r||'')).join('|');
 const nyv=on=>{el('nytt').hidden=!on;el('nyb').setAttribute('aria-expanded',on);if(on){sett.dag=dn0();sett.sig=sig();spara();el('nyp').hidden=true}};
 const nyr=()=>{const S=sig();el('nyb').hidden=!S;if(!S)return;
@@ -379,7 +381,7 @@ function head(){
  $('next').dataset.g=n?n.id:'';
  $('next').innerHTML=n?`<span>${mine.length?'Dina lag härnäst':'Nästa sändning'}: ${esc(n.c)}, ${esc(fd.format(D(n)))}</span><span class="big">${esc(n.b?n.a+' – '+n.b:n.a)}</span><span><span class="in">${n.live?`${n.live.s[0]}–${n.live.s[1]} ${esc(n.live.clock||'')}, kl. ${hm(n.live.at)}`:state(n)=='live'?'Pågår':until(n)}</span>${tm(n)}${n.ch?" på "+chan(n):""}</span>`:'<span class="big">Inga fler sändningar i tablån</span>';
  api.nytt([...data.games.filter(g=>g.s&&g.b&&(core(g.a)||core(g.b))).map(g=>({i:g.id,d:D(g),t:g.a+' – '+g.b,l:g.c+(g.r?', '+g.r:'')+(g.x?', '+g.x.toLowerCase():''),r:`${+g.s[0]}–${+g.s[1]}`,h:'#'+(data.teams.find(t=>t.n==g.a||t.n==g.b)?.id||'resultat')})),
-  ...data.teams.flatMap(t=>(t.fl||[]).filter(x=>ok(x.u)&&!/^matchreferat|fakta efter/i.test(x.t)).map(x=>({d:App.datum(x.d),t:x.t,l:t.s+', '+x.k,h:x.u,u:1}))).filter((x,i,a)=>a.findIndex(y=>y.h==x.h)==i)]);
+  ...data.teams.flatMap(t=>[...(t.sv?.fl||[]).map(x=>[x,1]),...(t.fl||[]).map(x=>[x,0])].filter(([x])=>ok(x.u)&&!/^matchreferat|fakta efter/i.test(x.t)).map(([x,z])=>({d:App.datum(x.d),t:x.t,l:t.s+(z?', svenskarna, ':', ')+x.k,h:x.u,u:1,z,s:x.stor?1:0,g:t.id}))).filter((x,i,a)=>a.findIndex(y=>y.h==x.h)==i)]);
  api.hub(mine.slice(0,3).map(g=>[dag(g,tm(g)),g.a+' – '+g.b,g.ch?g.ch.join(', '):'Kanal ej klar',state(g)=='live']));
  $('see').innerHTML=data.teams.filter(t=>!t.up).map(t=>{const N=grp(t).map(x=>x.n);return up.find(g=>g.b&&(N.includes(g.a)||N.includes(g.b)))}).filter((g,i,a)=>g&&a.indexOf(g)==i).sort((a,b)=>D(a)-D(b)).map(g=>`<button data-g="${esc(g.id)}"><span class="num">${esc(dk(g))} ${g.nt?'':tm(g)}</span><span><b>${esc(g.b?g.a+' – '+g.b:g.a)}</b><small>${g.ch?esc(g.ch.join(', ')):'Kanal ej klar'}</small></span></button>`).join('')||'<p>Inget utvalt just nu.</p>';
 }
