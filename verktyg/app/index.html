@@ -97,13 +97,13 @@ main{padding-block:20px 48px;min-height:60vh}
 input[type=search]{flex:1 1 220px;height:46px;padding:0 14px;border:1px solid var(--mut);background:var(--bg);font-size:16px;border-radius:4px}
 details{flex:1 1 220px;border:1px solid var(--mut);border-radius:4px;padding:0 14px}summary{line-height:44px;cursor:pointer}details .chips{padding-bottom:12px;margin:0}
 h2.sec{font-size:26px;margin:28px 0 6px}.sub{color:var(--mut);margin:0 0 8px}
-.g{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,260px) 92px;gap:4px 14px;align-items:center;width:100%;text-align:left;padding:12px 6px;border-top:1px solid var(--line)}
+.g{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,260px) 116px;gap:4px 14px;align-items:center;width:100%;text-align:left;padding:12px 6px;border-top:1px solid var(--line)}
 .g:hover{background:var(--soft)}
 .g time,.g .res{font:700 24px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.g .res{text-align:right}.g .res small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--mut)}.g .live{color:var(--hot);font:600 15px/1.2 Barlow,sans-serif}
+.g .res{text-align:right}.g .res small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--mut)}.g .res small b{display:block;font-weight:600;font-size:14px;color:var(--ink);max-width:116px;margin-left:auto}.g .live{color:var(--hot);font:600 15px/1.2 Barlow,sans-serif}
 .g .nm{font-weight:600;font-size:17px;line-height:1.3}.g .nm i{font-style:normal;color:var(--hot)}
 .g small{color:var(--mut);font-size:14px;font-weight:400}.g .ch{font-size:15px}.none{color:var(--mut)}
-@media(max-width:640px){.g{grid-template-columns:54px minmax(0,1fr) auto;gap:2px 10px}.g .ch{grid-column:2/4;grid-row:2}}
+@media(max-width:640px){.g .res small b{max-width:88px}.g{grid-template-columns:54px minmax(0,1fr) auto;gap:2px 10px}.g .ch{grid-column:2/4;grid-row:2}}
 .empty{background:var(--soft);padding:24px;margin-top:20px}.empty button,.act{background:var(--floor);color:#fff;padding:0 18px;border-radius:4px;font-weight:600}
 </style>
 <nav aria-label="Vyer"><div class="w"><a href="#mina">Mina lag</a><a href="#tv">TV-tider</a><a href="#resultat">Resultat</a><a href="#tabeller">Tabeller</a></div></nav>
@@ -326,7 +326,7 @@ const until=g=>{let m=Math.max(1,Math.round((D(g)-Date.now())/6e4));if(m<60)retu
 const nm=(g,n)=>(isF(g.c,n)?'<i aria-label="Mitt lag">★</i> ':'')+esc(n);
 const title=g=>g.b?`${nm(g,g.a)} – ${nm(g,g.b)}`:esc(g.a);
 const chan=g=>g.ch?esc(g.ch.join(', ')):'<span class="none">Kanal saknas</span>';
-const row=(g,date)=>{const s=state(g);return`<button class="g" data-g="${esc(g.id)}"><time>${date?esc(fs.format(D(g)).replace('.','')):tm(g)}</time><span class="nm">${title(g)}<br><small>${esc(g.c)}${g.r?', '+esc(g.r):''}${g.x?', '+esc(g.x.toLowerCase()):''}</small></span><span class="ch">${s=='done'&&!g.ch?'':date&&s!='done'?(g.nt?'Tid ej klar':tm(g))+', '+chan(g):chan(g)}</span><span class="res">${s=='done'?`${+g.s[0]}–${+g.s[1]}`:s=='live'?(g.live?`<span style="color:var(--hot)">${g.live.s[0]}–${g.live.s[1]}</span><small>${esc(g.live.clock||'Pågår')}</small>`:'<span class="live">Pågår</span>'):s=='over'?'<small>Resultat ej hämtat</small>':g.p?`<small>Favorit<br>${Math.max(...g.p.map(Number)).toFixed(0)} %</small>`:''}</span></button>`};
+const row=(g,date)=>{const s=state(g);return`<button class="g" data-g="${esc(g.id)}"><time>${date?esc(fs.format(D(g)).replace('.','')):tm(g)}</time><span class="nm">${title(g)}<br><small>${esc(g.c)}${g.r?', '+esc(g.r):''}${g.x?', '+esc(g.x.toLowerCase()):''}</small></span><span class="ch">${s=='done'&&!g.ch?'':date&&s!='done'?(g.nt?'Tid ej klar':tm(g))+', '+chan(g):chan(g)}</span><span class="res">${s=='done'?`${+g.s[0]}–${+g.s[1]}`:s=='live'?(g.live?`<span style="color:var(--hot)">${g.live.s[0]}–${g.live.s[1]}</span><small>${esc(g.live.clock||'Pågår')}</small>`:'<span class="live">Pågår</span>'):s=='over'?'<small>Resultat ej hämtat</small>':favr(g)}</span></button>`};
 const chips=(el,items,on,at)=>{el.innerHTML=items.map(i=>`<button data-${at}="${esc(i)}" aria-pressed="${on(i)}">${esc(i)}</button>`).join('')};
 const uniq=a=>[...new Set(a)];
 const dag=(g,t)=>{const k=key(D(g)),n=Date.now();return(k==key(new Date(n))?'I dag':k==key(new Date(n+864e5))?'I morgon':dk(g))+(g.nt?'':' '+t)};
@@ -382,8 +382,11 @@ const od1=g=>{if(g.lo)return{o:[g.lo.h,g.lo.x,g.lo.a],src:`${g.lo.src}, kl. ${hm
  let x=L.find(x=>x.lab.join('')=='1X2');if(x)return{o:x.v.map(tal),src:k(x)};
  for(x of L)for(const[i,j]of[[0,1],[1,0]])if(x.lab.length>1&&lagm(x.lab[i],g.a)&&lagm(x.lab[j],g.b)){const v=[tal(x.v[i]),null,tal(x.v[j])];return/%/.test(x.v[0])?{p:v,src:k(x)}:{o:v,src:k(x)}}
  return g.p?{p:g.p.length>2?g.p.map(Number):[+g.p[0],null,+g.p[1]]}:null};
-const fav1=g=>{const z=g.b&&od1(g);if(!z)return'';const q=z.p||z.o.map(x=>x?1/x:0),S=q.reduce((a,b)=>a+(b||0),0);if(!(S>0)||!q[0]||!q[2])return'';
- const[h,x,a]=q.map(v=>Math.round((v||0)/S*100)),d=Math.abs(h-a),n=esc(h>=a?g.a:g.b);
+const chans=g=>{const z=g.b&&od1(g);if(!z)return null;const q=z.p||z.o.map(x=>x?1/x:0),S=q.reduce((a,b)=>a+(b||0),0);if(!(S>0)||!q[0]||!q[2])return null;
+ const[h,x,a]=q.map(v=>Math.round((v||0)/S*100));return{z,h,x,a,d:Math.abs(h-a),n:esc(h>=a?g.a:g.b)}};
+// Kort i matchlistorna: vilket lag som är favorit
+const favr=g=>{const c=chans(g);return c?c.d<6?'<small>Jämnt</small>':`<small>Favorit:<b>${c.n}</b></small>`:''};
+const fav1=g=>{const c=chans(g);if(!c)return'';const{z,h,x,a,d,n}=c;
  return`<h4>Favorit</h4><p class="fv"><b>${d<6?'Jämnt, ingen tydlig favorit':n+(d<18?' är knapp favorit':d<40?' är favorit':' är klar favorit')}</b><br>${d<6?`${h} % mot ${a} %`:`Cirka ${Math.max(h,a)} % chans att vinna`}${x?`, oavgjort ${x} %`:''}</p>${z.o?`<div class="ox">${[['1',z.o[0]],['X',z.o[1]],['2',z.o[2]]].filter(x=>x[1]).map(x=>`<span>${x[0]} <b>${x[1].toFixed(2).replace('.',',')}</b></span>`).join('')}</div>`:''}${z.src?`<p class="src">${esc(z.src)}${z.o?'. 18 år, stodlinjen.se':''}</p>`:''}`};
 const pre=g=>{const p=g.pre;return`${p?.text?p.text.map(x=>`<p>${esc(x)}</p>`).join(''):''}${fav1(g)}${p?.out?`<h4>Skador och frånvaro</h4><div class="li2"><div><b>${esc(g.a)}</b>${lst(p.out.a)}</div><div><b>${esc(g.b)}</b>${lst(p.out.b)}</div></div>`:''}${p?.h2h?`<h4>Senaste mötena</h4>${lst(p.h2h)}`:''}${p?.x?`<h4>Att hålla koll på</h4>${lst(p.x)}`:''}`};
 const post=g=>{const p=g.post;return p?`${p.text.map(x=>`<p>${esc(x)}</p>`).join('')}${p.goals.length?`<h4>Målen</h4>${lst(p.goals)}`:''}${p.stats.length?`<h4>Statistik</h4><div class="st src"><span>${esc(g.a.split(' ').at(-1))}</span><span></span><span>${esc(g.b.split(' ').at(-1))}</span></div>`:''}${p.stats.map(x=>`<div class="st"><b>${esc(x[1])}</b><span>${esc(x[0])}</span><b>${esc(x[2])}</b></div>`).join('')}`:''};
