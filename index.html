@@ -328,7 +328,7 @@ const SP={'Premier League':'Fotboll',SHL:'Ishockey',NHL:'Ishockey',JVM:'Ishockey
 const dk=g=>fs.format(D(g)).replace('.','')+(D(g)-Date.now()>15e9?' '+key(D(g)).slice(0,4):'');
 const DUR={Fotboll:2,Ishockey:2.6,Basket:2.6,'Am. fotboll':3.4,Bandy:2,Dart:4,Alpint:1.2,Längdskidor:2,Skidskytte:1.6,Skicross:2,Trav:5,Handboll:2,Innebandy:2.5,'Formel 1':2.2,Golf:6,Friidrott:3,Simning:3,Bordtennis:5},sp=g=>g.sp||SP[g.c]||g.c;
 // Sporterna som ska finnas i TV-tider, i den ordning knapparna visas
-const SPO=['Fotboll','Ishockey','Am. fotboll','Handboll','Innebandy','Friidrott','Golf','Alpint','Längdskidor','Skidskytte','Skicross','Simning','Bordtennis','Formel 1'];
+const SPO=['Fotboll','Ishockey','Handboll','Innebandy','Friidrott','Golf','Alpint','Längdskidor','Skidskytte','Skicross','Simning','Bordtennis','Formel 1'];
 // Längd, långlopp och skidskytte lånas från Vintersport, så att de bara hämtas en gång
 let vin=[];const alla=()=>[...data.games,...vin].sort((a,b)=>D(a)-D(b));
 api.vint=(ev,L)=>{const K={D:'damer',H:'herrar',B:'damer och herrar',M:'mixed'};vin=L.map(x=>{const e=ev[x.ev]||{n:'',pl:''};return{id:'vin-'+x.id,go:'vinter-'+{L:'langd',S:'skidskytte',V:'langlopp'}[x.sp],sp:x.sp=='S'?'Skidskytte':'Längdskidor',c:x.sp=='V'?'Ski Classics':e.n,r:x.sp=='V'?e.n:x.et?'etapp '+(+x.et):e.c=='VM'?'':e.c.toLowerCase(),a:x.g+(x.k=='M'&&/mix/i.test(x.g)||!K[x.k]?'':', '+K[x.k]),t:x.t,nt:x.nt,ch:x.ch?.length?x.ch:undefined,n:x.res?.length?'Vinnare: '+x.res[0][0]+(x.res[0][1]?' ('+x.res[0][1]+')':'')+'.':undefined}});if(data.updated)tv()};
@@ -393,13 +393,15 @@ function head(){
 // Filterknappar som kan kombineras. Tom lista = Alla. Mina lag begränsar de andra valen, flera sporter läggs ihop
 const flt=(v,g,k)=>{const o=v.filter(x=>x!='Mina lag');return(!v.includes('Mina lag')||fav(g))&&(!o.length||o.includes(k(g)))},pa=(v,i)=>i=='Alla'?!v.length:v.includes(i),valj=(v,i)=>i=='Alla'?[]:v.includes(i)?v.filter(x=>x!=i):[...v,i],lista=v=>Array.isArray(v)?v:v&&v!='Alla'?[v]:[];
 function tv(){
- const G=alla();st.sport=lista(st.sport);
+ st.sport=lista(st.sport).filter(x=>x!='Am. fotboll');
+ // Amerikansk fotboll: bara Super Bowl, plus egna lagets matcher när Mina lag är valt eller vid sökning
+ const G=alla().filter(g=>sp(g)!='Am. fotboll'||/^super bowl/i.test(g.r||'')||fav(g)&&(st.sport.includes('Mina lag')||$('q').value.trim()));
  const lim=Date.now()+10*864e5,lo=Date.now()-5*864e5,days=uniq(G.filter(g=>D(g)<lim&&D(g)>lo).map(g=>key(D(g)))),now=key(new Date());
  if(!days.includes(st.day))st.day=days.find(d=>d>=now)||days.at(-1);
  const q=$('q').value.trim().toLowerCase();
  $('days').innerHTML=days.map(d=>{const x=new Date(d+'T12:00:00+01:00');return`<button data-d="${d}" aria-pressed="${!q&&d==st.day}">${d==now?'I dag':esc(fw.format(x).replace('.',''))}<b>${esc(fs.format(x).replace('.',''))}</b></button>`}).join('');
  const on=$('days').querySelector('[aria-pressed=true]');if(on)$('days').scrollLeft=on.offsetLeft-$('days').offsetLeft-60;
- chips($('sports'),['Alla','Mina lag',...SPO.filter(x=>G.some(g=>sp(g)==x)),...uniq(G.map(sp)).filter(x=>!SPO.includes(x))],i=>pa(st.sport,i),'s');
+ chips($('sports'),['Alla','Mina lag',...SPO.filter(x=>G.some(g=>sp(g)==x)),...uniq(G.map(sp)).filter(x=>!SPO.includes(x)&&x!='Am. fotboll')],i=>pa(st.sport,i),'s');
  chips($('svcs'),SV.map(s=>s[0]),i=>pref.svcs.includes(i),'v');
  $('svcl').textContent=pref.svcs.length?`Mina tjänster: ${pref.svcs.join(', ')}`:'Mina tjänster: alla visas';
  let L=G.filter(g=>flt(st.sport,g,sp)&&(!pref.svcs.length||svc(g).some(s=>pref.svcs.includes(s))));
