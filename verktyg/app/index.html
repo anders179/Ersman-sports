@@ -318,7 +318,7 @@ const zon=T=>{const us=T.c=='NHL'||T.c=='NFL',Z=ZON[T.c];if(!us&&(!Z||Z.ok&&!Z.o
  const G=us?[['','a','Topp tre i divisionen'],['','b','Wild card']]:Z.z.map(x=>[x[0]==x[1]?x[0]:x[0]+'–'+x[1],x[2],x[3]]);if(T.c=='NFL')G[0][2]='Divisionsledare';
  const n=T.c=='NHL'?'Markerade lag ligger på slutspelsplats: topp tre i varje division och två wild card per conference.':T.c=='NFL'?'Markerade lag ligger på slutspelsplats: fyra divisionsledare och tre wild card per conference. Ettan står över första omgången.':Z.n||'';
  return{k:i=>on?(z[i]?' z'+z[i]:'')+(i&&L.length&&L[i]!=L[i-1]?' cut':''):'',h:`<ul class="zl">${G.map(g=>`<li class="z${g[1]}"><i></i><span>${g[0]?`<b>${g[0]}</b> `:''}${esc(g[2])}</span></li>`).join('')}</ul>${n||!on?`<p class="src">${esc(n+(on?'':(n?' ':'')+'Färgerna visas när matcherna har börjat.'))}</p>`:''}`}};
-let data={games:[],tables:[],teams:[],updated:null},st={team:null,nt:'div',ut:0,day:null,sport:'Alla',rl:'Alla',tl:0},pref={favs:[],svcs:[]},save=()=>{};
+let data={games:[],tables:[],teams:[],updated:null},st={team:null,nt:'div',ut:0,day:null,sport:[],rl:[],tl:0},pref={favs:[],svcs:[]},save=()=>{};
 try{const p=JSON.parse(localStorage.getItem('sporttablan')||'{}');pref={favs:p.favs||[],svcs:p.svcs||[]}}catch(e){}
 // Favoriter nycklas på liga + lag så att t.ex. Djurgården i bandy och SHL hålls isär
 const fid=(c,n)=>c+'|'+n,core=n=>data.teams.find(t=>t.n==n),isF=(c,n)=>!!core(n)||pref.favs.includes(fid(c,n)),fav=g=>g.b&&(isF(g.c,g.a)||isF(g.c,g.b));
@@ -343,16 +343,19 @@ function head(){
  api.hub(mine.slice(0,3).map(g=>[dag(g,tm(g)),g.a+' – '+g.b,g.ch?g.ch.join(', '):'Kanal ej klar',state(g)=='live']));
  $('see').innerHTML=data.teams.filter(t=>!t.up).map(t=>{const N=grp(t).map(x=>x.n);return up.find(g=>g.b&&(N.includes(g.a)||N.includes(g.b)))}).filter((g,i,a)=>g&&a.indexOf(g)==i).sort((a,b)=>D(a)-D(b)).map(g=>`<button data-g="${esc(g.id)}"><span class="num">${esc(dk(g))} ${g.nt?'':tm(g)}</span><span><b>${esc(g.b?g.a+' – '+g.b:g.a)}</b><small>${g.ch?esc(g.ch.join(', ')):'Kanal ej klar'}</small></span></button>`).join('')||'<p>Inget utvalt just nu.</p>';
 }
+// Filterknappar som kan kombineras. Tom lista = Alla. Mina lag begränsar de andra valen, flera sporter läggs ihop
+const flt=(v,g,k)=>{const o=v.filter(x=>x!='Mina lag');return(!v.includes('Mina lag')||fav(g))&&(!o.length||o.includes(k(g)))},pa=(v,i)=>i=='Alla'?!v.length:v.includes(i),valj=(v,i)=>i=='Alla'?[]:v.includes(i)?v.filter(x=>x!=i):[...v,i],lista=v=>Array.isArray(v)?v:v&&v!='Alla'?[v]:[];
 function tv(){
+ st.sport=lista(st.sport);
  const lim=Date.now()+10*864e5,lo=Date.now()-5*864e5,days=uniq(data.games.filter(g=>D(g)<lim&&D(g)>lo).map(g=>key(D(g)))),now=key(new Date());
  if(!days.includes(st.day))st.day=days.find(d=>d>=now)||days.at(-1);
  const q=$('q').value.trim().toLowerCase();
  $('days').innerHTML=days.map(d=>{const x=new Date(d+'T12:00:00+01:00');return`<button data-d="${d}" aria-pressed="${!q&&d==st.day}">${d==now?'I dag':esc(fw.format(x).replace('.',''))}<b>${esc(fs.format(x).replace('.',''))}</b></button>`}).join('');
  const on=$('days').querySelector('[aria-pressed=true]');if(on)$('days').scrollLeft=on.offsetLeft-$('days').offsetLeft-60;
- chips($('sports'),['Alla','Mina lag',...SPO.filter(x=>data.games.some(g=>sp(g)==x)),...uniq(data.games.map(sp)).filter(x=>!SPO.includes(x))],i=>i==st.sport,'s');
+ chips($('sports'),['Alla','Mina lag',...SPO.filter(x=>data.games.some(g=>sp(g)==x)),...uniq(data.games.map(sp)).filter(x=>!SPO.includes(x))],i=>pa(st.sport,i),'s');
  chips($('svcs'),SV.map(s=>s[0]),i=>pref.svcs.includes(i),'v');
  $('svcl').textContent=pref.svcs.length?`Mina tjänster: ${pref.svcs.join(', ')}`:'Mina tjänster: alla visas';
- let L=data.games.filter(g=>(st.sport=='Alla'||(st.sport=='Mina lag'?fav(g):sp(g)==st.sport))&&(!pref.svcs.length||svc(g).some(s=>pref.svcs.includes(s))));
+ let L=data.games.filter(g=>flt(st.sport,g,sp)&&(!pref.svcs.length||svc(g).some(s=>pref.svcs.includes(s))));
  let h='';
  if(q){L=L.filter(g=>[g.a,g.b,g.c,sp(g),...(g.ch||[])].join(' ').toLowerCase().includes(q));h=L.length?`<h2 class="sec">${L.length} träffar</h2>`+L.map(g=>row(g,1)).join(''):''}
  else{L=L.filter(g=>key(D(g))==st.day);const hr=g=>+ft.format(D(g)).slice(0,2);
@@ -360,12 +363,13 @@ function tv(){
   else for(const[n,a,b]of[['Natt',0,6],['Dag',6,17],['Kväll',17,24]]){const P=L.filter(g=>!g.nt&&hr(g)>=a&&hr(g)<b);if(P.length)h+=`<h2 class="sec">${n}</h2>`+P.map(g=>row(g)).join('')}
   if(st.day!=now){const P=L.filter(g=>g.nt);if(P.length)h+='<h2 class="sec">Tid ej klar</h2>'+P.map(g=>row(g)).join('')}
   // Vald sport saknar sändning den här dagen: visa de närmaste i stället för en tom sida
-  if(!h&&st.sport!='Alla'){const P=data.games.filter(g=>['next','live'].includes(state(g))&&(st.sport=='Mina lag'?fav(g):sp(g)==st.sport)&&(!pref.svcs.length||svc(g).some(s=>pref.svcs.includes(s)))).slice(0,8);if(P.length)h=`<p style="margin:20px 0 0">Inget den här dagen.</p><h2 class="sec" style="margin-top:8px">Närmast framöver</h2>`+P.map(g=>row(g,1)).join('')}}
+  if(!h&&st.sport.length){const P=data.games.filter(g=>['next','live'].includes(state(g))&&flt(st.sport,g,sp)&&(!pref.svcs.length||svc(g).some(s=>pref.svcs.includes(s)))).slice(0,8);if(P.length)h=`<p style="margin:20px 0 0">Inget den här dagen.</p><h2 class="sec" style="margin-top:8px">Närmast framöver</h2>`+P.map(g=>row(g,1)).join('')}}
  $('list').innerHTML=h||`<div class="empty"><p>${data.games.length?'Inga sändningar matchar ditt urval.':'Tablån är inte hämtad än.'}</p>${data.games.length?'<button data-clear>Rensa filter</button>':''}</div>`;
 }
 function results(){
- const R=data.games.filter(g=>g.s).reverse();chips($('rs'),['Alla','Mina lag',...uniq(R.map(g=>g.c))],i=>i==st.rl,'r');
- let h='',d='';for(const g of R.filter(g=>st.rl=='Alla'||(st.rl=='Mina lag'?fav(g):g.c==st.rl))){const k=fd.format(D(g));if(k!=d)h+=`<h2 class="sec">${esc(k[0].toUpperCase()+k.slice(1))}</h2>`,d=k;h+=row(g).replace(/<time>.*?<\/time>/,g.nt?'<time></time>':'$&')}
+ st.rl=lista(st.rl);
+ const R=data.games.filter(g=>g.s).reverse();chips($('rs'),['Alla','Mina lag',...uniq(R.map(g=>g.c))],i=>pa(st.rl,i),'r');
+ let h='',d='';for(const g of R.filter(g=>flt(st.rl,g,g=>g.c))){const k=fd.format(D(g));if(k!=d)h+=`<h2 class="sec">${esc(k[0].toUpperCase()+k.slice(1))}</h2>`,d=k;h+=row(g).replace(/<time>.*?<\/time>/,g.nt?'<time></time>':'$&')}
  $('res').innerHTML=h||'<div class="empty">Inga resultat än.</div>';
 }
 function tables(){
@@ -460,8 +464,8 @@ R.addEventListener('click',e=>{
  if(d.g)return match(d.g);if(d.go){$('dlg').close();location.hash=d.go;return}if(d.ut){st.ut=+d.ut;mine();R.querySelector(`[data-ut="${d.ut}"]`)?.focus({preventScroll:true});return}if(d.nt){st.nt=d.nt;mine();R.querySelector(`[data-nt="${d.nt}"]`)?.focus({preventScroll:true});return}if(d.tab){st.tl=+d.tab;tables();location.hash='tabeller';return}if('x'in d)return $('dlg').close();
  if(d.f){const cr=core(d.f.split('|')[1]);if(cr){location.hash=cr.id;return}pref.favs=pref.favs.includes(d.f)?pref.favs.filter(x=>x!=d.f):[...pref.favs,d.f];store();const k=d.f,box=t.closest('[id]').id;draw();if($('dlg').open)match(open);[...$(box).querySelectorAll('[data-f]')].find(x=>x.dataset.f==k)?.focus();return}
  const at=['d','s','v','r','t'].find(k=>k in d);
- if(d.d){st.day=d.d;$('q').value='';tv()}else if(d.s){st.sport=d.s;tv()}else if(d.v){pref.svcs=pref.svcs.includes(d.v)?pref.svcs.filter(x=>x!=d.v):[...pref.svcs,d.v];store();tv()}
- else if(d.r){st.rl=d.r;results()}else if(d.t){st.tl=+d.t;tables()}else if('clear'in d){st.sport='Alla';pref.svcs=[];$('q').value='';store();tv();$('q').focus()}
+ if(d.d){st.day=d.d;$('q').value='';tv()}else if(d.s){st.sport=valj(st.sport,d.s);tv()}else if(d.v){pref.svcs=pref.svcs.includes(d.v)?pref.svcs.filter(x=>x!=d.v):[...pref.svcs,d.v];store();tv()}
+ else if(d.r){st.rl=valj(st.rl,d.r);results()}else if(d.t){st.tl=+d.t;tables()}else if('clear'in d){st.sport=[];pref.svcs=[];$('q').value='';store();tv();$('q').focus()}
  if(at)[...R.querySelectorAll(`[data-${at}]`)].find(x=>x.dataset[at]==d[at])?.focus({preventScroll:true});
 });
 $('q').addEventListener('input',tv);addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();if(!api.on())return;view();const y=R.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)});
