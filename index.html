@@ -433,7 +433,7 @@ const steg=(L,T,at)=>{const C=uniq(L.map(([,x])=>x.c)),G=L.filter(([,x])=>x.c==T
 // Slutspel: byggs av matcherna i games. Rundan läses ur r, eller ur matchens namn när r bara säger "slutspel"
 const RND=[['Playoff',/playoff|play-in|playin/i],['Wild card',/wild ?card/i],['Divisional',/divisional/i],['Conference-final',/conference/i],['Super Bowl',/super bowl/i],['Sextondelsfinal',/sextondel/i],['Åttondelsfinal',/åttondel/i],['Kvartsfinal',/kvartsfinal/i],['Semifinal',/semifinal/i],['Bronsmatch',/brons/i],['Final',/\bfinal/i],['Nedflyttning',/nedflyttning/i]];
 const rnd=g=>{const f=x=>RND.findIndex(z=>z[1].test(x||''));let i=f(g.r);return i<0&&/^slutspel/i.test(g.r||'')?f(g.a):i};
-const slutT=(T,G)=>[...T,...uniq(T.map(t=>t.c)).filter(c=>(G||[]).some(g=>g.c==c&&rnd(g)>=0)).map(c=>({c,name:c+' Slutspel',cols:[],rows:[],k:'sl',sp:T.find(t=>t.c==c).sp}))];
+const slutT=(T,G)=>[...T,...uniq(T.map(t=>t.c)).filter(c=>c!='NFL'&&(G||[]).some(g=>g.c==c&&rnd(g)>=0)).map(c=>({c,name:c+' Slutspel',cols:[],rows:[],k:'sl',sp:T.find(t=>t.c==c).sp}))];
 const SLN={JVM:'I kvartsfinalerna möter ettan i ena gruppen fyran i den andra, och tvåan möter trean. Femmorna spelar nedflyttningsmatchen.','Spengler Cup':'Gruppettorna går direkt till semifinal.','Nations League':'Kvartsfinalerna avgörs på två möten. Semifinaler och final är en match vardera.',CHL:'Alla rundor utom finalen avgörs på två möten.'};
 const slut=c=>{const X=data.games.filter(g=>g.c==c&&rnd(g)>=0).sort((a,b)=>D(a)-D(b)),ser=c=='NHL'||c=='SHL';
  const mote=M=>{const g0=M[0],b=g0.b,L=b?[g0.a,b]:rnd({r:g0.a})>=0&&!/ mot /.test(g0.a)?['Lagen är inte klara']:g0.a.split(' mot '),pl=M.filter(g=>g.s),m=n=>pl.map(g=>g.a==n?g.s:[g.s[1],g.s[0]]),
