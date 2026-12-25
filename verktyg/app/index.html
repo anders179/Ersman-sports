@@ -315,8 +315,8 @@ const zlag=c=>{const M={},N=data.tables.filter(t=>t.c==c&&!t.k);
 // k(i) = radens klasser, h = förklaringen under tabellen
 const zon=T=>{const us=T.c=='NHL'||T.c=='NFL',Z=ZON[T.c];if(!us&&(!Z||Z.ok&&!Z.ok(T)))return{k:()=>'',h:''};
  const M=us?zlag(T.c):0,z=T.rows.map((r,i)=>us?M[r.v[0]]||'':Z.z.find(x=>i+1>=x[0]&&i<x[1])?.[2]||''),on=T.rows.some(r=>+r.v[1]),hel=a=>a.every((x,i)=>!i||x==a[i-1]||!a.slice(0,i).includes(x)),IN=z.map(x=>x?1:0),L=!us||hel(z)?z:hel(IN)?IN:[];
- const G=us?[['','a','Topp tre i divisionen'],['','b','Wild card']]:Z.z.map(x=>[x[0]==x[1]?x[0]:x[0]+'–'+x[1],x[2],x[3]]);if(T.c=='NFL')G[0][2]='Divisionsledare';
- const n=T.c=='NHL'?'Markerade lag ligger på slutspelsplats: topp tre i varje division och två wild card per conference.':T.c=='NFL'?'Markerade lag ligger på slutspelsplats: fyra divisionsledare och tre wild card per conference. Ettan står över första omgången.':Z.n||'';
+ const G=us?[['','a','Topp tre i divisionen'],['','b','Wild card']]:Z.z.map(x=>[x[0]==x[1]?x[0]:x[0]+'–'+x[1],x[2],x[3]]);if(T.c=='NFL')G[0][2]='Divisionsledare';else if(us)G[1][2]='Wild card, de två bästa av de övriga lagen';
+ const n=T.c=='NHL'?'Åtta lag per conference går till slutspel. Först topp tre i var och en av de två divisionerna, sex lag. De två sista platserna är wild card: de går till lagen med flest poäng av resten i conferencen, oavsett division. Därför kan en division få fem lag till slutspel och den andra tre.':T.c=='NFL'?'Markerade lag ligger på slutspelsplats: fyra divisionsledare och tre wild card per conference. Ettan står över första omgången.':Z.n||'';
  return{k:i=>on?(z[i]?' z'+z[i]:''):'',h:`<ul class="zl">${G.map(g=>`<li class="z${g[1]}"><i></i><span>${g[0]?`<b>${g[0]}</b> `:''}${esc(g[2])}</span></li>`).join('')}</ul>${n||!on?`<p class="src">${esc(n+(on?'':(n?' ':'')+'Färgerna visas när matcherna har börjat.'))}</p>`:''}`}};
 let data={games:[],tables:[],teams:[],updated:null},st={team:null,nt:'div',ut:0,day:null,sport:[],rl:[],tl:0},pref={favs:[],svcs:[]},save=()=>{};
 try{const p=JSON.parse(localStorage.getItem('sporttablan')||'{}');pref={favs:p.favs||[],svcs:p.svcs||[]}}catch(e){}
