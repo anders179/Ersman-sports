@@ -285,7 +285,7 @@ const $=i=>R.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c
 const Z={timeZone:'Europe/Stockholm'},F=o=>new Intl.DateTimeFormat('sv-SE',{...Z,...o});
 const fk=F({year:'numeric',month:'2-digit',day:'2-digit'}),ft=F({hour:'2-digit',minute:'2-digit'}),fw=F({weekday:'short'}),fd=F({weekday:'long',day:'numeric',month:'long'}),fs=F({day:'numeric',month:'short'});
 const D=g=>new Date(g.t),key=d=>fk.format(d),tm=g=>ft.format(D(g)).replace(':','.');
-const SP={'Premier League':'Fotboll',SHL:'Ishockey',NHL:'Ishockey',JVM:'Ishockey','Hockey-VM':'Ishockey',Hockeyallsvenskan:'Ishockey','Spengler Cup':'Ishockey',NBA:'Basket',NFL:'Am. fotboll',Bandy:'Bandy','Dart-VM':'Dart','Champions League':'Fotboll','FA-cupen':'Fotboll','Svenska cupen':'Fotboll',Allsvenskan:'Fotboll',CHL:'Ishockey','Nations League':'Fotboll','EM-kval':'Fotboll','Euro Hockey Tour':'Ishockey','U18-VM':'Ishockey','Femnationers U18':'Ishockey',Juniorlandskamp:'Ishockey',Alpint:'Alpint','Formel 1':'Formel 1',Träningsmatch:'Fotboll'};
+const SP={'Premier League':'Fotboll',SHL:'Ishockey',NHL:'Ishockey',JVM:'Ishockey','Hockey-VM':'Ishockey',Hockeyallsvenskan:'Ishockey','Spengler Cup':'Ishockey',NBA:'Basket',NFL:'Am. fotboll',Bandy:'Bandy','Dart-VM':'Dart','Champions League':'Fotboll','FA-cupen':'Fotboll','Svenska cupen':'Fotboll',Allsvenskan:'Fotboll',CHL:'Ishockey','Nations League':'Fotboll','EM-kval':'Fotboll','Euro Hockey Tour':'Ishockey','U18-VM':'Ishockey','U16 Regional':'Ishockey','Scandinavium Cup':'Ishockey','U16-SM':'Ishockey','Femnationers U18':'Ishockey',Juniorlandskamp:'Ishockey',Alpint:'Alpint','Formel 1':'Formel 1',Träningsmatch:'Fotboll'};
 const dk=g=>fs.format(D(g)).replace('.','')+(D(g)-Date.now()>15e9?' '+key(D(g)).slice(0,4):'');
 const DUR={Fotboll:2,Ishockey:2.6,Basket:2.6,'Am. fotboll':3.4,Bandy:2,Dart:4,Alpint:1.2,Längdskidor:2,Skidskytte:1.6,Skicross:2,Trav:5,Handboll:2,Innebandy:2.5,'Formel 1':2.2,Golf:6,Friidrott:3,Simning:3,Bordtennis:5},sp=g=>g.sp||SP[g.c]||g.c;
 // Sporterna som ska finnas i TV-tider, i den ordning knapparna visas
@@ -312,7 +312,8 @@ Allsvenskan:{z:[[1,1,'a','Svensk mästare, kval till Champions League'],[2,3,'b'
 NBA:{z:[[1,6,'a','Slutspel'],[7,10,'b','Play-in om de två sista platserna']]},
 'Nations League':T=>{const g=T.name.slice(-2),q=[1,2,'a','Kvartsfinal'],k=(a,b)=>[a,b,'c','Kval om att stanna i A-divisionen'],d=[4,4,'d','Nedflyttning till B-divisionen'];return{A1:{z:[q,d]},A2:{z:[q,k(4,4)]},A3:{z:[q,k(3,3),d]},A4:{z:[q,k(3,4)]}}[g]||(g[0]=='B'?{z:[[1,1,'a','Uppflyttning till A-divisionen'],[2,2,'b','Kval uppåt till A-divisionen'],[4,4,'c','Kval nedåt till C-divisionen']]}:g[0]=='C'?{z:[[1,1,'a','Uppflyttning till B-divisionen'],[2,2,'b','Kval uppåt till B-divisionen']]}:0)},
 CHL:{z:[[1,16,'a','Vidare till åttondelsfinal'],[17,24,'d','Utslagen']]},
-'Spengler Cup':{z:[[1,1,'a','Direkt till semifinal'],[2,3,'b','Kvartsfinal']]},
+'Scandinavium Cup':{z:[[1,1,'a','Direkt till semifinal'],[2,2,'b','Kvartsfinal'],[3,4,'c','Åttondelsfinal']]},
+ 'Spengler Cup':{z:[[1,1,'a','Direkt till semifinal'],[2,3,'b','Kvartsfinal']]},
 'EM-kval':{z:[[1,1,'a','Klar för EM 2028'],[2,2,'b','De åtta bästa tvåorna går till EM, övriga till playoff']]},
 JVM:{z:[[1,4,'a','Kvartsfinal'],[5,5,'c','Nedflyttningsmatch']]}};ZON['U18-VM']=ZON.JVM;ZON['Hockey-VM']={z:[[1,4,'a','Kvartsfinal'],[8,8,'d','Nedflyttning']]};
 // NHL och NFL: slutspelsplatserna beror på divisionen, så de räknas fram per lag
@@ -335,18 +336,20 @@ const state=g=>{if(g.s)return'done';if(g.live)return'live';if(g.nt)return key(D(
 const until=g=>{let m=Math.max(1,Math.round((D(g)-Date.now())/6e4));if(m<60)return`Om ${m} min`;if(m<2880)return`Om ${Math.floor(m/60)} tim ${m%60} min`;return`Om ${Math.round(m/1440)} dagar`};
 const nm=(g,n)=>(isF(g.c,n)?'<i aria-label="Mitt lag">★</i> ':'')+esc(n);
 const title=g=>g.b?`${nm(g,g.a)} – ${nm(g,g.b)}`:esc(g.a);
-const chan=g=>g.ch?esc(g.ch.join(', ')):`<span class="none">${g.c=='NHL'?'Viaplay eller Disney+':'Kanal saknas'}</span>`;
-const row=(g,date)=>{const s=state(g);return`<button class="g" data-g="${esc(g.id)}"><time>${date?esc(fs.format(D(g)).replace('.','')):g.nt?'<small>Tid ej klar</small>':tm(g)}</time><span class="nm">${title(g)}<br><small>${esc(g.c)}${g.r?', '+esc(g.r):''}${g.x?', '+esc(g.x.toLowerCase()):''}</small></span><span class="ch">${s=='done'&&!g.ch?'':date&&s!='done'?(g.nt?'Tid ej klar':tm(g))+', '+chan(g):chan(g)}</span><span class="res">${s=='done'?`${+g.s[0]}–${+g.s[1]}`:s=='live'?(g.live?`<span style="color:var(--hot)">${g.live.s[0]}–${g.live.s[1]}</span><small>${esc(g.live.clock||'Pågår')}</small>`:'<span class="live">Pågår</span>'):s=='over'?(g.b?'<small>Resultat ej hämtat</small>':''):favr(g)}</span></button>`};
+// Frölundas pojklag visas på lagets sida, i Resultat och i Tabeller, men inte på startsidan eller i TV-tider
+const ung=g=>/^(U16|Scandinavium Cup)/.test(g.c);
+const chan=g=>g.ch?esc(g.ch.join(', ')):`<span class="none">${g.c=='NHL'?'Viaplay eller Disney+':ung(g)?'':'Kanal saknas'}</span>`;
+const row=(g,date)=>{const s=state(g);return`<button class="g" data-g="${esc(g.id)}"><time>${date?esc(fs.format(D(g)).replace('.','')):g.nt?'<small>Tid ej klar</small>':tm(g)}</time><span class="nm">${title(g)}<br><small>${esc(g.c)}${g.r?', '+esc(g.r):''}${g.x?', '+esc(g.x.toLowerCase()):''}</small></span><span class="ch">${s=='done'&&!g.ch?'':date&&s!='done'?(g.nt?'Tid ej klar':tm(g))+(ung(g)&&!g.ch?'':', '+chan(g)):chan(g)}</span><span class="res">${s=='done'?`${+g.s[0]}–${+g.s[1]}`:s=='live'?(g.live?`<span style="color:var(--hot)">${g.live.s[0]}–${g.live.s[1]}</span><small>${esc(g.live.clock||'Pågår')}</small>`:'<span class="live">Pågår</span>'):s=='over'?(g.b?'<small>Resultat ej hämtat</small>':''):favr(g)}</span></button>`};
 const chips=(el,items,on,at)=>{el.innerHTML=items.map(i=>`<button data-${at}="${esc(i)}" aria-pressed="${on(i)}">${esc(i)}</button>`).join('')};
 const uniq=a=>[...new Set(a)];
 const dag=(g,t)=>{const k=key(D(g)),n=Date.now();return(k==key(new Date(n))?'I dag':k==key(new Date(n+864e5))?'I morgon':dk(g))+(g.nt?'':' '+t)};
 function head(){
- const up=data.games.filter(g=>['next','live'].includes(state(g))),mine=up.filter(g=>g.b&&(core(g.a)||core(g.b))),n=mine[0]||up.find(g=>g.ch)||up[0];
+ const up=data.games.filter(g=>!ung(g)&&['next','live'].includes(state(g))),mine=up.filter(g=>g.b&&(core(g.a)||core(g.b))),n=mine[0]||up.find(g=>g.ch)||up[0];
  const age=data.updated?(Date.now()-new Date(data.updated))/36e5:0;
  $('upd').textContent=data.updated?`Uppdaterad ${fs.format(new Date(data.updated)).replace('.','')} kl. ${ft.format(new Date(data.updated)).replace(':','.')}${age>30?'. Be Claude hämta ny data.':''}`:'Hämtar tablån …';
  $('next').dataset.g=n?n.id:'';
  $('next').innerHTML=n?`<span>${mine.length?'Dina lag härnäst':'Nästa sändning'}: ${esc(n.c)}, ${esc(fd.format(D(n)))}</span><span class="big">${esc(n.b?n.a+' – '+n.b:n.a)}</span><span><span class="in">${n.live?`${n.live.s[0]}–${n.live.s[1]} ${esc(n.live.clock||'')}, kl. ${hm(n.live.at)}`:state(n)=='live'?'Pågår':until(n)}</span>${tm(n)}${n.ch?" på "+chan(n):""}</span>`:'<span class="big">Inga fler sändningar i tablån</span>';
- api.nytt([...data.games.filter(g=>g.s&&g.b&&(core(g.a)||core(g.b))).map(g=>({i:g.id,d:D(g),t:g.a+' – '+g.b,l:g.c+(g.r?', '+g.r:'')+(g.x?', '+g.x.toLowerCase():''),r:`${+g.s[0]}–${+g.s[1]}`,h:'#'+(data.teams.find(t=>t.n==g.a||t.n==g.b)?.id||'resultat')})),
+ api.nytt([...data.games.filter(g=>g.s&&g.b&&!ung(g)&&(core(g.a)||core(g.b))).map(g=>({i:g.id,d:D(g),t:g.a+' – '+g.b,l:g.c+(g.r?', '+g.r:'')+(g.x?', '+g.x.toLowerCase():''),r:`${+g.s[0]}–${+g.s[1]}`,h:'#'+(data.teams.find(t=>t.n==g.a||t.n==g.b)?.id||'resultat')})),
   ...data.teams.filter(t=>t.id!='ravens').flatMap(t=>[...(t.sv?.fl||[]).map(x=>[x,1]),...(t.ry||[]).map(x=>[{u:x.u,d:x.d,k:x.k,t:(x.st=='Klart'?'Klart: ':'Rykte: ')+x.n+'. '+x.t,stor:x.st=='Klart'},0]),...(t.fl||[]).map(x=>[x,0])].filter(([x])=>ok(x.u)&&!/^matchreferat|fakta efter/i.test(x.t)).map(([x,z])=>({d:App.datum(x.d),t:x.t,l:t.s+(z?', svenskarna, ':', ')+x.k,h:x.u,u:1,z,s:x.stor?1:0,g:t.id}))).filter((x,i,a)=>a.findIndex(y=>y.h==x.h)==i)]);
  api.hub(mine.slice(0,3).map(g=>[dag(g,tm(g)),g.a+' – '+g.b,g.ch?g.ch.join(', '):'Kanal ej klar',state(g)=='live']));
  $('see').innerHTML=data.teams.filter(t=>!t.up).map(t=>{const N=grp(t).map(x=>x.n);return up.find(g=>g.b&&(N.includes(g.a)||N.includes(g.b)))}).filter((g,i,a)=>g&&a.indexOf(g)==i).sort((a,b)=>D(a)-D(b)).map(g=>`<button data-g="${esc(g.id)}"><span class="num">${esc(dk(g))} ${g.nt?'':tm(g)}</span><span><b>${esc(g.b?g.a+' – '+g.b:g.a)}</b><small>${g.ch?esc(g.ch.join(', ')):'Kanal ej klar'}</small></span></button>`).join('')||'<p>Inget utvalt just nu.</p>';
@@ -356,7 +359,7 @@ const flt=(v,g,k)=>{const o=v.filter(x=>x!='Mina lag');return(!v.includes('Mina 
 function tv(){
  st.sport=lista(st.sport).filter(x=>x!='Am. fotboll');
  // Amerikansk fotboll: bara Super Bowl, plus egna lagets matcher när Mina lag är valt eller vid sökning
- const G=alla().filter(g=>sp(g)!='Am. fotboll'||/^super bowl/i.test(g.r||'')||fav(g)&&(st.sport.includes('Mina lag')||$('q').value.trim()));
+ const G=alla().filter(g=>!ung(g)&&(sp(g)!='Am. fotboll'||/^super bowl/i.test(g.r||'')||fav(g)&&(st.sport.includes('Mina lag')||$('q').value.trim())));
  const lim=Date.now()+10*864e5,lo=Date.now()-5*864e5,days=uniq(G.filter(g=>D(g)<lim&&D(g)>lo).map(g=>key(D(g)))),now=key(new Date());
  if(!days.includes(st.day))st.day=days.find(d=>d>=now)||days.at(-1);
  const q=$('q').value.trim().toLowerCase();
@@ -378,7 +381,7 @@ function tv(){
 }
 function results(){
  st.rl=lista(st.rl);
- const R=data.games.filter(g=>g.s).reverse();chips($('rs'),['Alla','Mina lag',...uniq(R.map(g=>g.c))],i=>pa(st.rl,i),'r');
+ const R=data.games.filter(g=>g.s&&(!ung(g)||fav(g))).reverse();chips($('rs'),['Alla','Mina lag',...uniq(R.filter(g=>!ung(g)).map(g=>g.c))],i=>pa(st.rl,i),'r');
  let h='',d='';for(const g of R.filter(g=>flt(st.rl,g,g=>g.c))){const k=fd.format(D(g));if(k!=d)h+=`<h2 class="sec">${esc(k[0].toUpperCase()+k.slice(1))}</h2>`,d=k;h+=row(g).replace(/<time>.*?<\/time>/,g.nt?'<time></time>':'$&')}
  $('res').innerHTML=h||'<div class="empty">Inga resultat än.</div>';
 }
@@ -472,16 +475,16 @@ $('tf').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
 const lagtopp=()=>{scrollTo(0,$('team').querySelector('.th').getBoundingClientRect().top+scrollY-topp()-$('tf').firstElementChild.offsetHeight-12);fast()};
 function mine(){
  const T=data.teams;if(!T.length)return;const t=T.find(x=>x.id==st.team)||T.find(x=>x.id=='united')||T[0];
- $('tt').innerHTML=T.filter(x=>!x.up).sort((a,b)=>(b.id=='united')-(a.id=='united')).map(x=>{const p=pos(x.l,x.n),n=grp(x).flatMap(y=>of(y.n)).filter(g=>state(g)=='next').sort((a,b)=>D(a)-D(b))[0],on=x.id==(t.up||t.id);return`<a href="#${esc(x.id)}" style="${ton(x.col)}" ${on?'aria-current="page"':''}><b>${esc(x.s)}</b><span>${p?(p.pts?`${p.p}:a, ${esc(p.v)} poäng`:`${p.p}:a i ${esc(p.t.replace('NFL ',''))}`):''}</span><span>${n?'Nästa: '+esc(dk(n)):''}</span></a>`}).join('');
+ $('tt').innerHTML=T.filter(x=>!x.up).sort((a,b)=>(b.id=='united')-(a.id=='united')).map(x=>{const p=pos(x.l,x.n),n=grp(x).flatMap(y=>of(y.n)).filter(g=>!ung(g)&&state(g)=='next').sort((a,b)=>D(a)-D(b))[0],on=x.id==(t.up||t.id);return`<a href="#${esc(x.id)}" style="${ton(x.col)}" ${on?'aria-current="page"':''}><b>${esc(x.s)}</b><span>${p?(p.pts?`${p.p}:a, ${esc(p.v)} poäng`:`${p.p}:a i ${esc(p.t.replace('NFL ',''))}`):''}</span><span>${n?'Nästa: '+esc(dk(n)):''}</span></a>`}).join('');
  $('tf').firstElementChild.innerHTML=T.filter(x=>!x.up).sort((a,b)=>(b.id=='united')-(a.id=='united')).map(x=>`<a href="#${esc(x.id)}" style="${ton(x.col)}" ${x.id==(t.up||t.id)?'aria-current="page"':''}>${esc(x.s)}</a>`).join('');fast();
  const M=of(t.n),done=M.filter(g=>g.s).reverse(),up=M.filter(g=>state(g)=='next'||state(g)=='live'),n=up[0],l=done[0],c=/^#\w{6}$/.test(t.col)?t.col:'#0a6783';
  const tb=data.tables.find(x=>x.c==t.l&&x.rows.some(r=>r.v[0]==t.n)),i=tb?tb.rows.findIndex(r=>r.v[0]==t.n):-1;
  let from=Math.max(1,Math.min(i-2,tb?tb.rows.length-5:1)),near=tb?tb.rows.map((r,k)=>[r,k]).filter(([r,k])=>k==0||k>=from&&k<from+5):[];
  const riv=near.map(([r])=>r.v[0]).filter(x=>x!=t.n),riva=data.games.filter(g=>g.c==t.l&&state(g)=='next'&&D(g)-Date.now()<8*864e5&&(riv.includes(g.a)||riv.includes(g.b))&&g.a!=t.n&&g.b!=t.n).slice(0,5);
 
- $('team').innerHTML=`${grp(t).length>1?`<div class="chips" role="group" aria-label="Landslag" style="margin-top:16px">${grp(t).map(x=>`<button data-go="${esc(x.id)}" aria-pressed="${x==t}">${esc(x.up?x.s:'A-landslaget')}</button>`).join('')}</div>`:''}<div class="th"><div><h2>${esc(t.n)}</h2><p>${esc(t.sub)}</p></div><div><p class="src">Form, senaste till höger</p><div class="form">${done.slice(0,5).reverse().map(g=>`<button class="${oc(g,t.n)}" data-g="${esc(g.id)}" aria-label="${esc(g.a+' '+g.s[0]+'–'+g.s[1]+' '+g.b)}" title="${esc(g.a+' '+g.s[0]+'–'+g.s[1]+' '+g.b)}">${oc(g,t.n)}</button>`).join('')}</div></div></div>
+ $('team').innerHTML=`${grp(t).length>1?`<div class="chips" role="group" aria-label="Välj lag" style="margin-top:16px">${grp(t).map(x=>`<button data-go="${esc(x.id)}" aria-pressed="${x==t}">${esc(x.up?x.s:x.id=='frolunda'?'A-laget':'A-landslaget')}</button>`).join('')}</div>`:''}<div class="th"><div><h2>${esc(t.n)}</h2><p>${esc(t.sub)}</p></div><div><p class="src">Form, senaste till höger</p><div class="form">${done.slice(0,5).reverse().map(g=>`<button class="${oc(g,t.n)}" data-g="${esc(g.id)}" aria-label="${esc(g.a+' '+g.s[0]+'–'+g.s[1]+' '+g.b)}" title="${esc(g.a+' '+g.s[0]+'–'+g.s[1]+' '+g.b)}">${oc(g,t.n)}</button>`).join('')}</div></div></div>
  <div class="cols" style="${ton(c)}"><div>
- ${n?`<h3>Inför nästa match</h3><div class="nx"><p>${esc(n.c)}</p><div class="big">${esc(n.a)} – ${esc(n.b)}</div><p>${esc(fd.format(D(n)))}${D(n)-Date.now()>15e9?' '+key(D(n)).slice(0,4):''}${n.nt?'':' kl. '+tm(n)}. ${n.live?'':state(n)=='live'?'Pågår':until(n)}</p>${n.live?`<div class="big">${n.live.s[0]}–${n.live.s[1]}</div><p>${esc(n.live.clock||'Pågår')}, hämtat kl. ${hm(n.live.at)}</p>`:''}<p><b>${n.ch?'TV: '+chan(n):'TV-kanal ej klar'}</b></p></div>${n.n?`<p style="margin-top:10px">${esc(n.n)}</p>`:''}<div style="margin-top:10px">${pre(n)}</div>`:''}
+ ${n?`<h3>Inför nästa match</h3><div class="nx"><p>${esc(n.c)}</p><div class="big">${esc(n.a)} – ${esc(n.b)}</div><p>${esc(fd.format(D(n)))}${D(n)-Date.now()>15e9?' '+key(D(n)).slice(0,4):''}${n.nt?'':' kl. '+tm(n)}. ${n.live?'':state(n)=='live'?'Pågår':until(n)}</p>${n.live?`<div class="big">${n.live.s[0]}–${n.live.s[1]}</div><p>${esc(n.live.clock||'Pågår')}, hämtat kl. ${hm(n.live.at)}</p>`:''}<p><b>${n.ch?'TV: '+chan(n):ung(n)?'Ingen sändning bekräftad':'TV-kanal ej klar'}</b></p></div>${n.n?`<p style="margin-top:10px">${esc(n.n)}</p>`:''}<div style="margin-top:10px">${pre(n)}</div>`:''}
  ${l?`<h3 id="sen" data-id="${esc(l.id)}">Efter senaste matchen</h3><div class="nx"><p>${esc(l.c)}, ${esc(fd.format(D(l)))}</p><div class="big">${esc(l.a)} – ${esc(l.b)} ${+l.s[0]}–${+l.s[1]}</div>${l.x?`<p>${esc(l.x)}</p>`:''}</div>${klipp(l)}<div style="margin-top:10px">${post(l)}</div>`:''}
  <h3>Kommande matcher</h3>${up.slice(n?1:0).slice(0,8).map(g=>row(g,1)).join('')||'<p class="sub">Inga fler matcher har fastställd tid.</p>'}${api.kal('lag-'+t.id,M.filter(g=>state(g)=='next').map(kv),'Lägg lagets matcher i kalendern')}
  ${cuper(t)?`<h3>Cuper</h3>${cuper(t)}`:''}
@@ -502,7 +505,7 @@ const kv=g=>({id:g.id,t:g.t,h:DUR[sp(g)]||2.5,all:g.nt?1:0,title:g.b?g.a+' – '
 const pos=(c,n)=>{for(const t of data.tables)if(t.c==c){const i=t.rows.findIndex(r=>r.v[0]==n);if(i>=0&&+t.rows[i].v[1])return{p:i+1,v:t.rows[i].v.at(-1),pts:t.cols.at(-1)=='P',t:t.name}}};
 // Amerikanska matcher spelas dagen före enligt lokal tid, och klippen har det datumet
 const US=/^(NHL|NFL|NBA)$/,ENG=/^(Premier League|Champions League|FA-cupen|Dart-VM)$/;
-const klipp=g=>{if(!g.b||!['done','over'].includes(state(g)))return'';const us=US.test(g.c),en=us||ENG.test(g.c),d=new Intl.DateTimeFormat(en?'en-US':'sv-SE',{timeZone:us?'America/New_York':'Europe/Stockholm',day:'numeric',month:'long',year:'numeric'}).format(D(g)).replace(',','');
+const klipp=g=>{if(ung(g))return'';if(!g.b||!['done','over'].includes(state(g)))return'';const us=US.test(g.c),en=us||ENG.test(g.c),d=new Intl.DateTimeFormat(en?'en-US':'sv-SE',{timeZone:us?'America/New_York':'Europe/Stockholm',day:'numeric',month:'long',year:'numeric'}).format(D(g)).replace(',','');
  return api.hl(`${us?g.c+' ':''}${g.a} ${en?'vs ':''}${g.b} ${en?'highlights':'höjdpunkter '+g.c} ${d}`,g.hl)};
 let open=null;
 function match(id){
@@ -543,7 +546,7 @@ api.snap=(()=>({st,q:$('q').value}));
 // Livehämtning: Claude söker på webben efter ställning och odds för de egna lagens matcher
 const lay=()=>{for(const g of data.games){if(g._l){delete g.s;delete g._l}delete g.live;delete g.lo;const x=live.items?.[g.id];if(!x||!(new Date(x.at)>new Date(data.updated)))continue;if(x.odds)g.lo={...x.odds,at:x.at};if(!g.s&&x.st=='final'){g.s=[...x.s];g._l=1}else if(!g.s&&x.st=='live'&&Date.now()-new Date(x.at)<24e5)g.live={s:[...x.s],clock:x.clock,at:x.at}}};
 let sample=null,ldb=null,run=false,last=0,wait=0;
-const mineG=()=>data.games.filter(g=>g.b&&!g.nt&&(core(g.a)||core(g.b)));
+const mineG=()=>data.games.filter(g=>g.b&&!g.nt&&!ung(g)&&(core(g.a)||core(g.b)));
 const targets=()=>{const G=mineG().filter(g=>!g.s&&Date.now()-D(g)<36*36e5&&D(g)-Date.now()<7*864e5);return[...G.filter(g=>D(g)<Date.now()),...data.teams.map(t=>G.find(g=>D(g)>Date.now()&&(g.a==t.n||g.b==t.n))).filter(Boolean)].filter((g,i,a)=>a.indexOf(g)==i).slice(0,5)};
 const num=(v,a,b)=>typeof v=='number'&&isFinite(v)&&v>=a&&v<=b;
 async function fetchLive(auto){
