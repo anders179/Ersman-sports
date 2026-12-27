@@ -9,12 +9,12 @@ with sync_playwright() as p:
             g.evaluate(f"{Q}querySelectorAll('#ts .spv button')[{i}].click()");n=g.evaluate(Q+"querySelectorAll('#ts [aria-label=\"Liga eller mästerskap\"] button').length")
             for j in range(max(n,1)):
                 if n:g.evaluate(f"{Q}querySelectorAll('#ts [aria-label=\"Liga eller mästerskap\"] button')[{j}].click()")
-                r=g.evaluate("(()=>{const t="+Q+"getElementById('tab');return ["+Q+"querySelector('#ts [aria-label=\"Liga eller mästerskap\"] [aria-pressed=true]')?.textContent,"+Q+"querySelector('#ts [aria-label=\"Tabell\"] [aria-pressed=true]')?.textContent,[...t.querySelectorAll('.om section')].map(s=>s.querySelector('h4').textContent+': '+s.querySelectorAll('button').length)]})()")
+                r=g.evaluate("(()=>{const t="+Q+"getElementById('tab');return ["+Q+"querySelector('#ts [aria-label=\"Liga eller mästerskap\"] [aria-pressed=true]')?.textContent,"+Q+"querySelector('#ts [aria-label=\"Tabell\"] [aria-pressed=true]')?.textContent,[...t.querySelectorAll('.omr section')].map(s=>s.querySelector('h4').textContent+': '+s.querySelectorAll('button').length)]})()")
                 if w==390:print('T',r)
                 if g.evaluate("document.documentElement.scrollWidth>innerWidth"):print('T OVERFLOW',r)
         g.evaluate("[..."+Q+"querySelectorAll('#ts .spv button')].find(b=>b.textContent=='Fotboll').click()");g.evaluate("[..."+Q+"querySelectorAll('#ts button')].find(b=>b.textContent=='Premier League').click()");g.evaluate("document.activeElement.blur();scrollTo(0,"+Q+"querySelector('#tab .omh').getBoundingClientRect().top+scrollY-130)");g.wait_for_timeout(200);g.screenshot(path=f'om{w}.png')
         for h in('united','rangers','frolunda','goteborg','ifk','sharks','ravens','trekronor','juniorkronorna','blagult'):
             g.goto('http://localhost:8153/index.html#'+h);g.wait_for_timeout(250)
-            if w==390:print('T',h,g.evaluate("[..."+Q+"querySelectorAll('#team .om h4,#team .om summary')].map(x=>x.textContent)"))
+            if w==390:print('T',h,g.evaluate("[..."+Q+"querySelectorAll('#team .omr h4,#team .omr summary')].map(x=>x.textContent)"))
             if h=='united':g.evaluate("scrollTo(0,"+Q+"querySelector('#team .omh').getBoundingClientRect().top+scrollY-420)");g.wait_for_timeout(200);g.screenshot(path=f'ol{w}.png')
 s.kill()
