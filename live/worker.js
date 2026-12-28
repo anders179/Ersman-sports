@@ -14,17 +14,17 @@ const tal=v=>Number.isInteger(v)&&v>=0&&v<250;
 // Gör om tjänstens tre olika svar till samma form
 export function tolka(sport,m){
  if(sport=='fotboll'){const f=m.fixture||{},k=f.status?.short,e=f.status?.elapsed;
-  return{id:f.id,t:f.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.goals?.home,m.goals?.away],
+  return{l:m.league?.name,id:f.id,t:f.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.goals?.home,m.goals?.away],
    st:['FT','AET','PEN'].includes(k)?'final':['1H','HT','2H','ET','BT','P','LIVE','INT','SUSP'].includes(k)?'live':'',
    x:k=='AET'?'efter förlängning':k=='PEN'?'efter straffar':'',
    clock:k=='HT'?'Halvtid':k=='P'?'Straffar':k=='BT'?'Paus':k=='INT'||k=='SUSP'?'Avbruten':e?e+' min':''}}
  if(sport=='hockey'){const k=m.status?.short,n=m.timer?` ${m.timer} min`:'';
-  return{id:m.id,t:m.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home,m.scores?.away],
+  return{l:m.league?.name,id:m.id,t:m.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home,m.scores?.away],
    st:['FT','AOT','AP'].includes(k)?'final':['P1','P2','P3','OT','PT','BT','LIVE'].includes(k)?'live':'',
    x:k=='AOT'?'efter förlängning':k=='AP'?'efter straffar':'',
    clock:/^P[123]$/.test(k)?'Period '+k[1]+(n?','+n:''):k=='OT'?'Förlängning':k=='PT'?'Straffar':k=='BT'?'Paus':''}}
  const g=m.game||{},k=g.status?.short;
- return{id:g.id,t:(g.date?.timestamp||0)*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home?.total,m.scores?.away?.total],
+ return{l:m.league?.name,id:g.id,t:(g.date?.timestamp||0)*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home?.total,m.scores?.away?.total],
   st:['FT','AOT'].includes(k)?'final':['Q1','Q2','Q3','Q4','OT','HT'].includes(k)?'live':'',
   x:k=='AOT'?'efter förlängning':'',clock:/^Q\d$/.test(k)?'Period '+k[1]+(g.status.timer?', '+g.status.timer:''):k=='HT'?'Halvtid':k=='OT'?'Förlängning':''}
 }
@@ -72,16 +72,17 @@ export class Live{
  }
  // Kontroll av nyckel, abonnemang och om dagens matcher hittas. Högst en gång i kvarten, färre när allt fungerar
  async koll(){
-  const nu=Date.now(),K=await this.lager.get('K')||{};if(K.till>nu)return K.svar;
+  const nu=Date.now(),K=await this.lager.get('K2')||{};if(K.till>nu)return K.svar;
   const S=await this.lager.get('S')||{items:{},ids:{},nasta:{},rest:{},fel:{}};S.d=new Date(nu).toISOString().slice(0,10);
   if(!this.env.API_SPORTS_KEY)return{ok:false,fel:'Nyckeln saknas. Lägg in hemligheten API_SPORTS_KEY hos Cloudflare.'};
   const E=egna(await this.json()),svar={tid:new Date(nu).toISOString(),sporter:{}};let ok=true;
   for(const sport in API){
    let m=null;try{m=await this.api(sport,`/${sport=='fotboll'?'fixtures':'games'}?date=${dag(nu)}&timezone=Europe/Stockholm`,S)}catch(e){S.fel[sport]={fel:'Tjänsten svarade inte'}}
    if(!m)ok=false;
-   svar.sporter[sport]={matcher:m?m.length:null,fel:S.fel[sport]?.fel||null,anropKvar:S.rest[sport]?.n??null,egna:E.filter(g=>g.sport==sport&&dag(g.t)==dag(nu)).map(g=>{const x=m&&hitta(g,m);return{id:g.id,hittad:x?`${x.h} - ${x.b}`:null}})};
+   await new Promise(f=>setTimeout(f,this.env.TEST?0:1500));
+   svar.sporter[sport]={matcher:m?m.length:null,ligor:sport=='hockey'&&m?[...new Set(m.map(y=>y.l))].slice(0,80):undefined,fel:S.fel[sport]?.fel||null,anropKvar:S.rest[sport]?.n??null,egna:E.filter(g=>g.sport==sport&&dag(g.t)==dag(nu)).map(g=>{const x=m&&hitta(g,m);return{id:g.id,hittad:x?`${x.l}: ${x.h} - ${x.b}`:null,...(x||!m?{}:{samtidigt:m.filter(y=>Math.abs(y.t-g.t)<=60*MIN).slice(0,25).map(y=>`${y.l}: ${y.h} - ${y.b}`)})}})};
   }
-  svar.ok=ok;await this.lager.put('S',S);await this.lager.put('K',{till:nu+(ok?180:15)*MIN,svar});return svar;
+  svar.ok=ok;await this.lager.put('S',S);await this.lager.put('K2',{till:nu+(ok?180:15)*MIN,svar});return svar;
  }
  async fetch(req){
   if(new URL(req.url).pathname=='/koll')return Response.json(await(this.kollar??=this.koll().finally(()=>{this.kollar=null})));
