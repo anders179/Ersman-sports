@@ -544,7 +544,7 @@ function photos(){
 mq.addEventListener('change',photos);
 api.snap=(()=>({st,q:$('q').value}));
 // Livehämtning: Claude söker på webben efter ställning och odds för de egna lagens matcher
-const lay=()=>{for(const g of data.games){if(g._l){delete g.s;delete g._l}delete g.live;delete g.lo;const x=live.items?.[g.id];if(!x||!(new Date(x.at)>new Date(data.updated)))continue;if(x.odds)g.lo={...x.odds,at:x.at};if(!g.s&&x.st=='final'){g.s=[...x.s];g._l=1}else if(!g.s&&x.st=='live'&&Date.now()-new Date(x.at)<24e5)g.live={s:[...x.s],clock:x.clock,at:x.at}}};
+const lay=()=>{for(const g of data.games){if(g._l){delete g.s;if(g._l==2)delete g.x;delete g._l}delete g.live;delete g.lo;const x=live.items?.[g.id];if(!x||!(new Date(x.at)>new Date(data.updated)))continue;if(x.odds)g.lo={...x.odds,at:x.at};if(!g.s&&x.st=='final'){g.s=[...x.s];g._l=1;if(x.x&&!g.x){g.x=x.x;g._l=2}}else if(!g.s&&x.st=='live'&&Date.now()-new Date(x.at)<24e5)g.live={s:[...x.s],clock:x.clock,at:x.at}}};
 let sample=null,ldb=null,run=false,last=0,wait=0;
 const mineG=()=>data.games.filter(g=>g.b&&!g.nt&&!ung(g)&&(core(g.a)||core(g.b)));
 const targets=()=>{const G=mineG().filter(g=>!g.s&&Date.now()-D(g)<36*36e5&&D(g)-Date.now()<7*864e5);return[...G.filter(g=>D(g)<Date.now()),...data.teams.map(t=>G.find(g=>D(g)>Date.now()&&(g.a==t.n||g.b==t.n))).filter(Boolean)].filter((g,i,a)=>a.indexOf(g)==i).slice(0,5)};

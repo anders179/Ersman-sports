@@ -18,6 +18,19 @@ s=s[:i]+"""const dl={save:async({filename,data})=>{const a=document.createElemen
 # Livehämtning kräver Claude och finns inte här
 r('.lk{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}','.lk{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}#lgo,#lst,[data-live],[data-bib]{display:none!important}')
 for f in('data','skidor','tennis','lottning'):r(f"fetch('{f}.json')",f"fetch('{f}.json',{{cache:'no-cache'}})")
+# Liveställningar från mellanservern (live/worker.js), bara medan ett eget lag spelar och sidan syns
+import os
+LIVE=os.environ.get('LIVE') if 'LIVE' in os.environ else (open('live-adress.txt').read().strip() if os.path.exists('live-adress.txt') else '')
+if LIVE:
+    assert re.fullmatch(r'https?://[\w.:/-]+',LIVE)
+    r("const startLive=async()=>",f"""const LIVE='{LIVE}';let forra='',hamtar=0;
+const liveNu=()=>mineG().some(g=>(!g.s||g._l)&&Date.now()>=D(g)-6e4&&Date.now()-D(g)<4*36e5);
+const liveHamta=async()=>{{if(hamtar||document.hidden||!data.updated||!liveNu())return;hamtar=1;try{{const v=await(await fetch(LIVE,{{signal:AbortSignal.timeout(15000)}})).json(),items={{}};
+ for(const[k,x]of Object.entries(v.items||{{}}))if(['live','final'].includes(x?.st)&&Array.isArray(x.s)&&x.s.length==2&&x.s.every(n=>Number.isInteger(n)&&n>=0&&n<250)&&!isNaN(new Date(x.at)))items[k]={{at:x.at,st:x.st,s:x.s,clock:String(x.clock||'').slice(0,24),x:String(x.x||'').slice(0,24)}};
+ live={{items}};const nu=JSON.stringify(Object.entries(items).map(([k,x])=>[k,x.st,x.s,x.clock]));if(nu!=forra){{forra=nu;lay();draw();if($('dlg').open)match(open)}}else lay()}}catch(e){{}}hamtar=0}};
+setInterval(liveHamta,6e4);document.addEventListener('visibilitychange',()=>setTimeout(liveHamta,300));
+const startLive=async()=>""")
+    r("updated:d.updated}};lay();draw()}}}};".replace('{{','{').replace('}}','}'),"updated:d.updated};lay();draw();if(typeof liveHamta=='function')liveHamta()}};")
 # Ny data när sidan öppnas igen efter en stund
 r("hot?.ready?hot.ready(boot):boot(hot?.data);\n","hot?.ready?hot.ready(boot):boot(hot?.data);\nlet bort=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)bort=Date.now();else if(bort&&Date.now()-bort>18e5)location.reload()});\n")
 open(T+'index.html','w').write(s)
