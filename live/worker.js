@@ -5,7 +5,7 @@ const SIDA='https://sport.ersman.se',MIN=6e4;
 const API={fotboll:{u:'https://v3.football.api-sports.io',dur:150},hockey:{u:'https://v1.hockey.api-sports.io',dur:180},nfl:{u:'https://v1.american-football.api-sports.io',dur:220}};
 // Namnen exakt som i data.json till vänster, datatjänstens namn till höger
 const LAG={'Manchester United':['fotboll',/^manchester united$/],'IFK Göteborg':['fotboll',/^(ifk )?goteborg$/],'Sverige':['fotboll',/^sweden$/],
- 'New York Rangers':['hockey',/^new york rangers$/],'San Jose Sharks':['hockey',/^san jose sharks$/],'Frölunda':['hockey',/^frolunda( hc| indians)?$/],'Tre Kronor':['hockey',/^sweden$/],'Juniorkronorna':['hockey',/^sweden( u-?20)?$/],'Småkronorna':['hockey',/^sweden( u-?18)?$/],
+ 'New York Rangers':['hockey',/^new york rangers$/],'San Jose Sharks':['hockey',/^san jose sharks$/],'Frölunda':['hockey',/^frolunda(?!.*\b(w|women|dam|u-?\d+|j\d+|ii|2)\b)/],'Tre Kronor':['hockey',/^sweden$/],'Juniorkronorna':['hockey',/^sweden( u-?20)?$/],'Småkronorna':['hockey',/^sweden( u-?18)?$/],
  'Baltimore Ravens':['nfl',/^baltimore ravens$/]};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const dag=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm'}).format(new Date(t));
