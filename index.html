@@ -588,7 +588,7 @@ function photos(){
 mq.addEventListener('change',photos);
 api.snap=(()=>({st,q:$('q').value}));
 // Livehämtning: Claude söker på webben efter ställning och odds för de egna lagens matcher
-const lay=()=>{for(const g of data.games){if(g._l){delete g.s;delete g._l}delete g.live;delete g.lo;const x=live.items?.[g.id];if(!x||!(new Date(x.at)>new Date(data.updated)))continue;if(x.odds)g.lo={...x.odds,at:x.at};if(!g.s&&x.st=='final'){g.s=[...x.s];g._l=1}else if(!g.s&&x.st=='live'&&Date.now()-new Date(x.at)<24e5)g.live={s:[...x.s],clock:x.clock,at:x.at}}};
+const lay=()=>{for(const g of data.games){if(g._l){delete g.s;if(g._l==2)delete g.x;delete g._l}delete g.live;delete g.lo;const x=live.items?.[g.id];if(!x||!(new Date(x.at)>new Date(data.updated)))continue;if(x.odds)g.lo={...x.odds,at:x.at};if(!g.s&&x.st=='final'){g.s=[...x.s];g._l=1;if(x.x&&!g.x){g.x=x.x;g._l=2}}else if(!g.s&&x.st=='live'&&Date.now()-new Date(x.at)<24e5)g.live={s:[...x.s],clock:x.clock,at:x.at}}};
 let sample=null,ldb=null,run=false,last=0,wait=0;
 const mineG=()=>data.games.filter(g=>g.b&&!g.nt&&!ung(g)&&(core(g.a)||core(g.b)));
 const targets=()=>{const G=mineG().filter(g=>!g.s&&Date.now()-D(g)<36*36e5&&D(g)-Date.now()<7*864e5);return[...G.filter(g=>D(g)<Date.now()),...data.teams.map(t=>G.find(g=>D(g)>Date.now()&&(g.a==t.n||g.b==t.n))).filter(Boolean)].filter((g,i,a)=>a.indexOf(g)==i).slice(0,5)};
@@ -613,13 +613,19 @@ async function fetchLive(auto){
 $('lgo').addEventListener('click',()=>fetchLive());
 $('lauto').addEventListener('change',e=>{try{localStorage.setItem('sporttablan-auto',e.target.checked?'1':'')}catch(x){}if(e.target.checked)$('lst').textContent='Hämtar var 5:e minut när något av dina lag spelar och sidan är öppen.'});
 setInterval(()=>{if($('lauto').checked&&sample&&!document.hidden&&Date.now()-last>Math.max(3e5,wait)&&mineG().some(g=>!g.s&&D(g)<Date.now()&&Date.now()-D(g)<((DUR[sp(g)]||2.5)+1)*36e5))fetchLive(true)},20000);
+const LIVE='https://ersman-live.anders-c5a.workers.dev/';let forra='',hamtar=0;
+const liveNu=()=>mineG().some(g=>(!g.s||g._l)&&Date.now()>=D(g)-6e4&&Date.now()-D(g)<4*36e5);
+const liveHamta=async()=>{if(hamtar||document.hidden||!data.updated||!liveNu())return;hamtar=1;try{const v=await(await fetch(LIVE,{signal:AbortSignal.timeout(15000)})).json(),items={};
+ for(const[k,x]of Object.entries(v.items||{}))if(['live','final'].includes(x?.st)&&Array.isArray(x.s)&&x.s.length==2&&x.s.every(n=>Number.isInteger(n)&&n>=0&&n<250)&&!isNaN(new Date(x.at)))items[k]={at:x.at,st:x.st,s:x.s,clock:String(x.clock||'').slice(0,24),x:String(x.x||'').slice(0,24)};
+ live={items};const nu=JSON.stringify(Object.entries(items).map(([k,x])=>[k,x.st,x.s,x.clock]));if(nu!=forra){forra=nu;lay();draw();if($('dlg').open)match(open)}else lay()}catch(e){}hamtar=0};
+setInterval(liveHamta,6e4);document.addEventListener('visibilitychange',()=>setTimeout(liveHamta,300));
 const startLive=async()=>{try{const x=await window.claude?.use?.('sample');if(x&&(await x.limits()).webSearch)sample=x}catch(e){}
  $('lgo').disabled=$('lauto').disabled=!sample;try{$('lauto').checked=!!sample&&localStorage.getItem('sporttablan-auto')=='1'}catch(e){}
  $('lst').textContent=sample?'Söker upp aktuell ställning och odds för dina lag. Använder din Claude-kvot.':'Livehämtning är inte tillgänglig i den här vyn. Öppna appen på claude.ai och logga in.'};
 const boot=async s=>{
  if(s?.st)Object.assign(st,s.st);if(s?.q)$('q').value=s.q;
  view();
- const take=d=>{if(d?.games&&(!data.updated||d.updated>=data.updated)){data={games:d.games.map(g=>({...g})).sort((a,b)=>D(a)-D(b)),tables:slutT(nfl(nhl(d.tables||[])),d.games),teams:d.teams||[],liga:d.liga||[],updated:d.updated};lay();draw()}};
+ const take=d=>{if(d?.games&&(!data.updated||d.updated>=data.updated)){data={games:d.games.map(g=>({...g})).sort((a,b)=>D(a)-D(b)),tables:slutT(nfl(nhl(d.tables||[])),d.games),teams:d.teams||[],liga:d.liga||[],updated:d.updated};lay();draw();if(typeof liveHamta=='function')liveHamta()}};
  fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(take).catch(()=>{if(!data.updated)$('upd').textContent='Tablån kunde inte hämtas. Ladda om sidan.'});
  try{
   /* Livehämtning pausad: anropa startLive() och ta bort hidden på .lv för att slå på den */const db=await window.claude?.use?.('db');if(!db)return;ldb=db;
