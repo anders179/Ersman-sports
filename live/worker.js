@@ -37,9 +37,13 @@ export const kvar=(G,dur,nu)=>{const slut=Math.floor(nu/864e5+1)*864e5;let sum=0
 export class Live{
  constructor(state,env){this.lager=state.storage;this.env=env;this.pagar=null;this.data=null;this.dataT=0}
  async json(){if(!this.data||Date.now()-this.dataT>5*MIN){const r=await fetch(SIDA+'/data.json?live='+Math.floor(Date.now()/(5*MIN)));if(r.ok){this.data=await r.json();this.dataT=Date.now()}}return this.data||{games:[]}}
+ // Minutgränsen kan slå till fast vi gjort få anrop, eftersom Cloudflares adresser delas med andra. Då provas några gånger till
  async api(sport,q,S){
+  for(let i=0;;i++){const m=await this.ett(sport,q,S);if(m||i==3||!/too many requests/i.test(S.fel[sport]?.fel||''))return m;await new Promise(f=>setTimeout(f,this.env.TEST?0:2500))}
+ }
+ async ett(sport,q,S){
   const r=await fetch(API[sport].u+q,{headers:{'x-apisports-key':this.env.API_SPORTS_KEY}}),k=r.headers.get('x-ratelimit-requests-remaining');
-  S.rest[sport]={n:k===null?Math.max(0,(S.rest[sport]?.d==S.d?S.rest[sport].n:100)-1):+k,d:S.d};
+  if(k!==null||r.ok&&!S.rest[sport])S.rest[sport]={n:k===null?Math.max(0,(S.rest[sport]?.d==S.d?S.rest[sport].n:100)-1):+k,d:S.d};
   const j=await r.json().catch(()=>({})),fel=Object.values(j.errors||{}).filter(Boolean).map(String).join(' ').slice(0,200)||(r.ok?'':'HTTP '+r.status);
   if(fel)S.fel[sport]={fel,at:new Date().toISOString()};else delete S.fel[sport];
   return fel?null:(j.response||[]).map(m=>tolka(sport,m));
@@ -64,8 +68,8 @@ export class Live{
    for(const g of P){const m=hitta(g,M);if(!m)continue;if(m.id)S.ids[g.id]=m.id;
     if(!m.st||!tal(m.s[0])||!tal(m.s[1])||(m.st=='final'&&sport=='hockey'&&m.s[0]==m.s[1]))continue;
     S.items[g.id]={at,st:m.st,s:m.s,clock:m.clock,...(m.x?{x:m.x}:{})}}
-   const n=S.rest[sport].n,min=kvar(G.filter(g=>S.items[g.id]?.st!='final'),API[sport].dur,nu);
-   S.nasta[sport]=nu+Math.min(15*MIN,Math.max(MIN,min*MIN*q.length/Math.max(1,n-6)))-2000;
+   const n=S.rest[sport]?.n??50,min=kvar(G.filter(g=>S.items[g.id]?.st!='final'),API[sport].dur,nu);
+   S.nasta[sport]=/too many requests/i.test(S.fel[sport]?.fel||'')?nu+45e3:nu+Math.min(15*MIN,Math.max(MIN,min*MIN*q.length/Math.max(1,n-6)))-2000;
   }
   if(andrat)await this.lager.put('S',S);
   return{items:S.items,status:{sist:S.sist,fel:S.fel,kvar:S.rest,nasta:Object.fromEntries(Object.entries(S.nasta).map(([k,t])=>[k,new Date(t).toISOString()]))}};

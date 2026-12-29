@@ -18,4 +18,6 @@ nu+=16*6e4;L=[];await g(o);assert(!L.some(x=>x.includes('v3.football')));assert(
 // Ett helt hockeydygn ska rymmas i 100 anrop
 rest=100;svar.h={errors:[],response:[]};m.clear();data.games=[['a','2026-12-30T01:00:00+01:00','New York Rangers'],['b','2026-12-30T02:30:00+01:00','Juniorkronorna'],['c','2026-12-30T19:00:00+01:00','Frölunda']].map(([id,t,a])=>({id,t,a,b:'X',c:'NHL'}));
 const p=ny('hemlig');L=[];for(nu=+new Date('2026-12-30T01:00:30+01:00');nu<+new Date('2026-12-31T00:30:00+01:00');nu+=6e4)await g(p);console.log('anrop på ett dygn',L.length);assert(L.length>70&&L.length<98);
+// Minutgränsen: tredje försöket lyckas
+{m.clear();rest=60;nu=+new Date('2026-12-30T19:10:00+01:00');let i=0;const bra={errors:[],response:[{id:3,timestamp:ts('2026-12-30T19:00:00+01:00'),status:{short:'P1'},teams:{home:{name:'Frolunda HC'},away:{name:'X'}},scores:{home:1,away:0}}]};Object.defineProperty(svar,'h',{configurable:true,get:()=>++i<3?{errors:{rateLimit:'Too many requests. You have exceeded the limit'},response:[]}:bra});const r=await g(ny('hemlig'));assert.deepEqual(r.items.c.s,[1,0]);assert.equal(i,3);console.log(JSON.stringify(r.status));Object.defineProperty(svar,'h',{value:bra,writable:true})}
 nu=+new Date('2026-12-28T20:30:00+01:00');m.clear();rest=50;const k=await g(ny('hemlig'),'/koll');console.log(JSON.stringify(k));console.log('OK');
