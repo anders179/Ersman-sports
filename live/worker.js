@@ -14,17 +14,17 @@ const tal=v=>Number.isInteger(v)&&v>=0&&v<250;
 // Gör om tjänstens tre olika svar till samma form
 export function tolka(sport,m){
  if(sport=='fotboll'){const f=m.fixture||{},k=f.status?.short,e=f.status?.elapsed;
-  return{l:m.league?.name,id:f.id,t:f.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.goals?.home,m.goals?.away],
+  return{k,l:m.league?.name,id:f.id,t:f.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.goals?.home,m.goals?.away],
    st:['FT','AET','PEN'].includes(k)?'final':['1H','HT','2H','ET','BT','P','LIVE','INT','SUSP'].includes(k)?'live':'',
    x:k=='AET'?'efter förlängning':k=='PEN'?'efter straffar':'',
    clock:k=='HT'?'Halvtid':k=='P'?'Straffar':k=='BT'?'Paus':k=='INT'||k=='SUSP'?'Avbruten':e?e+' min':''}}
  if(sport=='hockey'){const k=m.status?.short,n=m.timer?` ${m.timer} min`:'';
-  return{l:m.league?.name,id:m.id,t:m.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home,m.scores?.away],
+  return{k,l:m.league?.name,id:m.id,t:m.timestamp*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home,m.scores?.away],
    st:['FT','AOT','AP'].includes(k)?'final':['P1','P2','P3','OT','PT','BT','LIVE'].includes(k)?'live':'',
    x:k=='AOT'?'efter förlängning':k=='AP'?'efter straffar':'',
    clock:/^P[123]$/.test(k)?'Period '+k[1]+(n?','+n:''):k=='OT'?'Förlängning':k=='PT'?'Straffar':k=='BT'?'Paus':''}}
  const g=m.game||{},k=g.status?.short;
- return{l:m.league?.name,id:g.id,t:(g.date?.timestamp||0)*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home?.total,m.scores?.away?.total],
+ return{k,l:m.league?.name,id:g.id,t:(g.date?.timestamp||0)*1000,h:m.teams?.home?.name,b:m.teams?.away?.name,s:[m.scores?.home?.total,m.scores?.away?.total],
   st:['FT','AOT'].includes(k)?'final':['Q1','Q2','Q3','Q4','OT','HT'].includes(k)?'live':'',
   x:k=='AOT'?'efter förlängning':'',clock:/^Q\d$/.test(k)?'Period '+k[1]+(g.status.timer?', '+g.status.timer:''):k=='HT'?'Halvtid':k=='OT'?'Förlängning':''}
 }
@@ -60,7 +60,7 @@ export class Live{
    let M=[];
    for(const x of q){let m=null;try{m=await this.api(sport,x,S)}catch(e){S.fel[sport]={fel:'Tjänsten svarade inte',at:new Date().toISOString()}}
     if(m)M.push(...m);else if(/\?id=/.test(x))for(const g of P)delete S.ids[g.id]}
-   const at=new Date().toISOString();
+   const at=new Date().toISOString();(S.sist??={})[sport]={at,fraga:q.map(x=>x.replace(/&.*/,'')),svar:M.length,egna:P.map(g=>{const m=hitta(g,M);return m?{id:g.id,status:m.k??null,s:m.s}:{id:g.id,saknas:1}})};
    for(const g of P){const m=hitta(g,M);if(!m)continue;if(m.id)S.ids[g.id]=m.id;
     if(!m.st||!tal(m.s[0])||!tal(m.s[1])||(m.st=='final'&&sport=='hockey'&&m.s[0]==m.s[1]))continue;
     S.items[g.id]={at,st:m.st,s:m.s,clock:m.clock,...(m.x?{x:m.x}:{})}}
@@ -68,7 +68,7 @@ export class Live{
    S.nasta[sport]=nu+Math.min(15*MIN,Math.max(MIN,min*MIN*q.length/Math.max(1,n-6)))-2000;
   }
   if(andrat)await this.lager.put('S',S);
-  return{items:S.items};
+  return{items:S.items,status:{sist:S.sist,fel:S.fel,kvar:S.rest,nasta:Object.fromEntries(Object.entries(S.nasta).map(([k,t])=>[k,new Date(t).toISOString()]))}};
  }
  // Kontroll av nyckel, abonnemang och om dagens matcher hittas. Högst en gång i kvarten, färre när allt fungerar
  async koll(){
