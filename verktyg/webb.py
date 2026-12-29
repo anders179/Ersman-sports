@@ -28,7 +28,7 @@ const liveNu=()=>mineG().some(g=>(!g.s||g._l)&&Date.now()>=D(g)-6e4&&Date.now()-
 const liveHamta=async()=>{{if(hamtar||document.hidden||!data.updated||!liveNu())return;hamtar=1;try{{const v=await(await fetch(LIVE,{{signal:AbortSignal.timeout(15000)}})).json(),items={{}};
  for(const[k,x]of Object.entries(v.items||{{}}))if(['live','final'].includes(x?.st)&&Array.isArray(x.s)&&x.s.length==2&&x.s.every(n=>Number.isInteger(n)&&n>=0&&n<250)&&!isNaN(new Date(x.at)))items[k]={{at:x.at,st:x.st,s:x.s,clock:String(x.clock||'').slice(0,24),x:String(x.x||'').slice(0,24)}};
  live={{items}};const nu=JSON.stringify(Object.entries(items).map(([k,x])=>[k,x.st,x.s,x.clock]));if(nu!=forra){{forra=nu;lay();draw();if($('dlg').open)match(open)}}else lay()}}catch(e){{}}hamtar=0}};
-setInterval(liveHamta,6e4);document.addEventListener('visibilitychange',()=>setTimeout(liveHamta,300));
+setInterval(liveHamta,3e4);document.addEventListener('visibilitychange',()=>setTimeout(liveHamta,300));
 const startLive=async()=>""")
     r("updated:d.updated}};lay();draw()}}}};".replace('{{','{').replace('}}','}'),"updated:d.updated};lay();draw();if(typeof liveHamta=='function')liveHamta()}};")
 # Ny data när sidan öppnas igen efter en stund
