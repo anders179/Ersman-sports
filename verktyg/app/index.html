@@ -490,7 +490,7 @@ function mine(){
  <div class="cols" style="${ton(c)}"><div>
  ${n?`<h3>Inför nästa match</h3><div class="nx"><p>${esc(n.c)}</p><div class="big">${esc(n.a)} – ${esc(n.b)}</div><p>${esc(fd.format(D(n)))}${D(n)-Date.now()>15e9?' '+key(D(n)).slice(0,4):''}${n.nt?'':' kl. '+tm(n)}. ${n.live?'':state(n)=='live'?'Pågår':until(n)}</p>${n.live?`<div class="big">${n.live.s[0]}–${n.live.s[1]}</div><p>${esc(n.live.clock||'Pågår')}, hämtat kl. ${hm(n.live.at)}</p>${n.mal?`<h4>Målen</h4>${lst(malt(n))}`:''}`:''}<p><b>${n.ch?'TV: '+chan(n):ung(n)?'Ingen sändning bekräftad':'TV-kanal ej klar'}</b></p></div>${n.n?`<p style="margin-top:10px">${esc(n.n)}</p>`:''}<div style="margin-top:10px">${pre(n)}</div>`:''}
  ${l?`<h3 id="sen" data-id="${esc(l.id)}">Efter senaste matchen</h3><div class="nx"><p>${esc(l.c)}, ${esc(fd.format(D(l)))}</p><div class="big">${esc(l.a)} – ${esc(l.b)} ${+l.s[0]}–${+l.s[1]}</div>${l.x?`<p>${esc(l.x)}</p>`:''}</div>${klipp(l)}<div style="margin-top:10px">${post(l)}</div>`:''}
- <h3>Kommande matcher</h3>${up.slice(n?1:0).slice(0,8).map(g=>row(g,1)).join('')||'<p class="sub">Inga fler matcher har fastställd tid.</p>'}${api.kal('lag-'+t.id,M.filter(g=>state(g)=='next').map(kv),'Lägg lagets matcher i kalendern')}
+ <h3>Kommande matcher</h3>${up.slice(0,9).map(g=>row(g,1)).join('')||'<p class="sub">Inga kommande matcher har fastställd tid.</p>'}${up.length>9?`<details class="cup"><summary><b>Visa ${up.length-9} till</b></summary>${up.slice(9).map(g=>row(g,1)).join('')}</details>`:''}${api.kal('lag-'+t.id,M.filter(g=>state(g)=='next').map(kv),'Lägg lagets matcher i kalendern')}
  ${cuper(t)?`<h3>Cuper</h3>${cuper(t)}`:''}
  </div><div>
  <h3>Läget</h3>${t.lage.map(x=>`<p>${esc(x)}</p>`).join('')}
