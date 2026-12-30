@@ -23,3 +23,11 @@ Sidan finns på två ställen och ändringar ska ut på båda:
 6. Kopiera ändrade arbetsfiler tillbaka till `verktyg/`, gör en commit och push till main.
 
 Rör aldrig `CNAME`. Lägg aldrig in lösenord eller personuppgifter, projektet är publikt.
+
+## Live
+
+`live/worker.js` i projektets rot är servern för liveställningar, målskyttar och assist. Cloudflare lägger ut den vid varje push till main. Adressen står i `live-adress.txt`, och roten visar även status och antal anrop som är kvar. Testa med `node verktyg/test/live.mjs`. Spengler Cup saknas hos datatjänsten.
+
+## Uppdateringar
+
+Schemalagda uppgifter i Claude (svensk tid): Mina lag 07.41, Vintersport 20.37, Tennis 21.47 och 22.13, svenska lagen och United 23.11. Kopiering till webben 07.51 och 23.51.
