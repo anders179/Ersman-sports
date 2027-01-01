@@ -21,5 +21,5 @@ s=s[:i]+"<script>\n// Avdelning: Tennis (tennis.json, feed/tennis)\n{\nconst api
 r("App.vinter.boot(d?.vinter)}","App.vinter.boot(d?.vinter);App.tennis.boot(d?.tennis)}")
 r("vinter:App.vinter.snap()}","vinter:App.vinter.snap(),tennis:App.tennis.snap()}")
 r("väljer avdelning: Mina lag eller Vintersport.","väljer avdelning: Mina lag, Vintersport eller Tennis.")
-r("samt en VM-sida för Falun 2027.","samt en VM-sida för Falun 2027. Tennis har Grand Slam, ATP- och WTA-kalendern, ranking och alla svenskar i topp 1000.")
+r("samt en VM-sida för skidskytte i Otepää och längd i Falun 2027.","samt en VM-sida för skidskytte i Otepää och längd i Falun 2027. Tennis har Grand Slam, ATP- och WTA-kalendern, ranking och alla svenskar i topp 1000.")
 open('app2/index.html','w').write(s);print(len(s))
