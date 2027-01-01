@@ -1,5 +1,5 @@
 // Testar live/worker.js med påhittade svar från datatjänsten
-import{Live,kvar}from'../../live/worker.js';import assert from'node:assert';
+import{Live,kvar,hmal}from'../../live/worker.js';import assert from'node:assert';
 let nu=+new Date('2026-12-28T20:30:00+01:00');Date.now=()=>nu;let L=[],svar={},rest=99;
 const data={games:[{id:'f',t:'2026-12-28T20:15:00+01:00',c:'Spengler Cup',a:'Frölunda',b:'HC Davos'},{id:'m',t:'2026-12-28T20:30:00+01:00',c:'Premier League',a:'Sunderland',b:'Manchester United'},{id:'u',t:'2026-12-28T20:15:00+01:00',c:'Scandinavium Cup',a:'Malmö',b:'Frölunda U16'},{id:'r',t:'2026-12-28T19:00:00+01:00',c:'NFL',a:'Baltimore Ravens',b:'Cleveland Browns'}]};
 globalThis.fetch=async(u,o)=>{if(u.includes('data.json'))return new Response(JSON.stringify(data));L.push(u);if(u.includes('/games/events'))return new Response(JSON.stringify(svar.e||{errors:[],response:[]}),{headers:{'x-ratelimit-requests-remaining':String(--rest)}});assert(o.headers['x-apisports-key']=='hemlig');rest--;const s=u.includes('football.api')&&!u.includes('american')?svar.f:u.includes('american')?svar.n:svar.h;return new Response(JSON.stringify(s),{headers:{'x-ratelimit-requests-remaining':String(rest)}})};
@@ -27,8 +27,13 @@ const st=(k,h,b)=>({errors:[],response:[{id:3,timestamp:ts('2026-12-30T19:00:00+
 svar.h=st('P2',0,1);svar.e={errors:[],response:[{period:'P1',minute:'03',team:{id:2},players:['Lasu N.'],assists:['Friberg M.','Tommernes H.'],comment:'Power-play',type:'goal'},{period:'P1',type:'penalty',team:{id:1},players:['Z Z.']}]};
 svar.f={errors:[],response:[{fixture:{id:9,timestamp:ts('2026-12-30T19:00:00+01:00'),status:{short:'2H',elapsed:50}},teams:{home:{id:33,name:'Manchester United'},away:{id:4,name:'Y'}},goals:{home:2,away:0},events:[{time:{elapsed:12},team:{id:33},player:{name:'B. Fernandes'},assist:{name:'B. Mbeumo'},type:'Goal',detail:'Normal Goal'},{time:{elapsed:45,extra:2},team:{id:4},player:{name:'Q. Y'},assist:{name:null},type:'Goal',detail:'Own Goal'},{time:{elapsed:48},team:{id:4},player:{name:'R'},type:'Goal',detail:'Missed Penalty'}]}]};
 const o=new Live({storage:{get:async k=>structuredClone(m.get(k)),put:async(k,v)=>void m.set(k,structuredClone(v)),setAlarm:async t=>void(larm=t)}},{API_SPORTS_KEY:'hemlig',TEST:1});L=[];let r=await g(o);
-assert.deepEqual(r.items.h.mal,[[0,'N. Lasu',['M. Friberg','H. Tommernes'],'period 1','powerplay']]);assert.deepEqual(r.items.u.mal,[[0,'B. Fernandes',['B. Mbeumo'],'12',''],[0,'Q. Y',[],'45+2','självmål']]);assert.equal(larm,+new Date('2026-12-30T20:50:00+01:00')+50);
+assert.deepEqual(r.items.h.mal,[[0,'N. Lasu',['M. Friberg','H. Tommernes'],'period 1, 3 min','powerplay']]);assert.deepEqual(r.items.u.mal,[[0,'B. Fernandes',['B. Mbeumo'],'12',''],[0,'Q. Y',[],'45+2','självmål']]);assert.equal(larm,+new Date('2026-12-30T20:50:00+01:00')+50);
 nu+=16*6e4;L=[];await g(o);assert(!L.some(x=>x.includes('events')));
 svar.h=st('AP',1,2);svar.e.response.push({period:'P3',team:{id:1},players:['Q W.'],assists:[],type:'goal'},{period:'PT',team:{id:2},players:['Lasu N.'],type:'goal'});svar.f.response[0].fixture.status.short='FT';
 nu=+new Date('2026-12-30T21:40:00+01:00');L=[];await o.alarm();r=await g(o);assert.equal(r.items.h.x,'efter straffar');assert.equal(r.items.h.mal.length,2);assert.equal(r.items.u.st,'final');const n=L.length;nu+=20*6e4;await g(o);assert.equal(L.length,n);assert(larm>nu+300*6e4)}
+// Minut i perioden, både när tjänsten räknar från matchstart och från periodstart
+{const e=(period,minute)=>({period,minute,team:{id:1},players:['A'],type:'goal'}),t=E=>hmal(E,1).map(x=>x[3]);
+assert.deepEqual(t([e('P1','03'),e('P2','22'),e('P3','59'),e('OT','62')]),['period 1, 3 min','period 2, 2 min','period 3, 19 min','förlängning, 2 min']);
+assert.deepEqual(t([e('P1','03'),e('P2','02'),e('P3','19'),e('OT','2')]),['period 1, 3 min','period 2, 2 min','period 3, 19 min','förlängning, 2 min']);
+assert.deepEqual(t([e('P1',null),e('P2','')]),['period 1','period 2'])}
 console.log('OK');

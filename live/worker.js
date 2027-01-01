@@ -14,7 +14,10 @@ const tal=v=>Number.isInteger(v)&&v>=0&&v<250;
 // Mål som [lag 0 hemma/1 borta, målskytt, [assist], tid, tillägg]. Namn som "Sherwood K." vänds till "K. Sherwood"
 const namn=n=>String(n||'').trim().replace(/^(.+?) ((?:\p{Lu}\p{L}?\.[ -]?)+)$/u,'$2 $1').slice(0,40);
 const fmal=(E,h)=>(E||[]).filter(e=>e?.type=='Goal'&&!/missed/i.test(e.detail)&&!/shootout/i.test(e.comments||'')).map(e=>[e.team?.id==h?0:1,namn(e.player?.name),/own/i.test(e.detail)?[]:[namn(e.assist?.name)].filter(Boolean),e.time?.elapsed?e.time.elapsed+(e.time.extra?'+'+e.time.extra:''):'',/own/i.test(e.detail)?'självmål':/penalty/i.test(e.detail)?'straff':'']);
-export const hmal=(E,h)=>(E||[]).filter(e=>e?.type=='goal'&&e.period!='PT').map(e=>{const c=e.comment||'';return[e.team?.id==h?0:1,namn(e.players?.[0]),(e.assists||[]).map(namn).filter(Boolean).slice(0,2),/^P\d$/.test(e.period)?'period '+e.period[1]:e.period=='OT'?'förlängning':'',/power/i.test(c)?'powerplay':/short/i.test(c)?'boxplay':/empty/i.test(c)?'tom kasse':/penalty/i.test(c)?'straff':'']});
+// Hockeyns tid blir minuten i perioden. Tjänsten kan räkna från matchstart eller från periodstart: minuter över 20 i någon händelse avslöjar vilket
+const hmin=E=>{const m=e=>parseInt(e?.minute,10),hel=(E||[]).some(e=>/^P[23]$|^OT$/.test(e?.period)&&m(e)>20);
+ return e=>{const p=e.period=='OT'?4:+/^P([123])$/.exec(e.period)?.[1],v=m(e)-(hel&&p?20*(p-1):0);return p&&v>=0&&v<=20?v:null}};
+export const hmal=(E,h,min=hmin(E))=>(E||[]).filter(e=>e?.type=='goal'&&e.period!='PT').map(e=>{const c=e.comment||'';return[e.team?.id==h?0:1,namn(e.players?.[0]),(e.assists||[]).map(namn).filter(Boolean).slice(0,2),[/^P\d$/.test(e.period)?'period '+e.period[1]:e.period=='OT'?'förlängning':'',min(e)===null?'':min(e)+' min'].filter(Boolean).join(', '),/power/i.test(c)?'powerplay':/short/i.test(c)?'boxplay':/empty/i.test(c)?'tom kasse':/penalty/i.test(c)?'straff':'']});
 // Gör om tjänstens tre olika svar till samma form
 export function tolka(sport,m){
  if(sport=='fotboll'){const f=m.fixture||{},k=f.status?.short,e=f.status?.elapsed;
