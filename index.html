@@ -716,8 +716,8 @@ $('tf').addEventListener('click',e=>{const c=e.target.closest('[data-h]');if(c)s
 function sport(s,id,t,lead){const U=evs(s).filter(x=>x.L.some(g=>!past(g))),R=done(s),n=st.all[s]?R.length:6,P=data.people.filter(p=>p.sp==s);
  $(id).innerHTML=`<h2>${t}</h2><p class="lead">${lead}</p>${s=='L'&&!tdslut()?tds():''}<div class="cols"><div><h3>Härnäst</h3>${U[0]?evc(U[0])+byDay(U[0].L.filter(g=>!past(g))):'<p>Säsongen är slut.</p>'}
  <h3>Resten av säsongen</h3>${U.slice(1).map(x=>`<button class="g" data-ev="${esc(x.id)}"><time class="num" style="font-size:20px">${esc(kd(x.L[0]))}</time><span><b>${esc(x.e.n)}</b><span class="src">${esc(x.e.pl)}, ${esc(span(x.L))}. ${x.L.length} ${x.L.length>1?'starter':'start'}</span></span><span class="ch">${chn(x.L[0])}</span></button>`).join('')}</div>
- <div><h3>${s=='V'?'Ställningen i Ski Classics':'Världscupen'}</h3>${cup(s)}</div></div>${s=='L'&&tdslut()?tds():''}
- <h3>Resultat</h3>${R.slice(0,n).map(rr).join('')||'<p>Inga resultat än.</p>'}${R.length>n?`<button class="act" data-all="${s}">Visa alla ${R.length} resultat</button>`:''}
+ <div><h3>Resultat</h3>${R.slice(0,n).map(rr).join('')||'<p>Inga resultat än.</p>'}${R.length>n?`<button class="act" data-all="${s}">Visa alla ${R.length} resultat</button>`:''}
+ <h3>${s=='V'?'Ställningen i Ski Classics':'Världscupen'}</h3>${cup(s)}</div></div>${s=='L'&&tdslut()?tds():''}
  <h3>Svenskarna</h3><div class="pp">${P.map(pers).join('')}</div>
  ${s=='V'?'<h3>Så ser du loppen</h3><p class="lead">SVT sänder Tjejvasan, herrarnas 30 km och Vasaloppet. SC Play, Ski Classics egen betaltjänst, visar alla 15 lopp med engelska kommentatorer. Skidkanalen uppger även Kanal 5 och HBO Max för loppen utomlands, men en annan källa säger att ingen svensk kanal är klar.</p>':''}<h3>Nyheter och läsning</h3>${newsh(s)}`}
 // VM-sidan: ett avsnitt per mästerskap i datumordning. Medaljligan räknas ur resultaten, svenskarna ur världscupens delcuper.
