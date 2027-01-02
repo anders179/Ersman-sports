@@ -30,4 +30,4 @@ Rör aldrig `CNAME`. Lägg aldrig in lösenord eller personuppgifter, projektet 
 
 ## Uppdateringar
 
-Schemalagda uppgifter i Claude (svensk tid): Mina lag 07.41, Vintersport 20.37, Tennis 21.47 och 22.13, svenska lagen och United 23.11. Kopiering till webben 07.51 och 23.51.
+Schemalagda uppgifter i Claude (svensk tid): Mina lag 07.41, Vintersport 16.56 (resultat på tävlingsdagar, lägger även skidor.json här direkt) och 20.37, Tennis 21.47 och 22.13, svenska lagen och United 23.11. Kopiering till webben 07.51 och 23.51.
